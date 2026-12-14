@@ -167,7 +167,7 @@ body.reduce-motion #awardToast.pop{animation:none}
 .updates-window .window-close{grid-column:2;grid-row:1}
 }
 </style>
-</head>
+<style>@media(any-pointer:coarse){.keys{display:grid;touch-action:none}.keys button{min-width:44px;min-height:44px;touch-action:none}.game-tools button{min-height:44px;padding:8px}.mobile{display:inline}.desktop{display:none}#game{touch-action:none}.game-tools{flex-wrap:wrap;gap:5px}}</style></head>
 <body>
 <main aria-label="Pac-Man Modded">
 <div id="attractBackdrop" aria-hidden="true"><canvas id="attractGame"></canvas><div class="attract-shade"></div></div>
@@ -332,6 +332,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details><button data-action="home" c
 </div>
 <div id="awardToast" role="status" aria-live="polite" aria-atomic="true" hidden><b aria-hidden="true"></b><div><span>CONQUISTA DESBLOQUEADA!</span><strong></strong></div></div>
 </main>
-<script src="effects-data.js"></script><script src="music-data.js"></script><script src="game.js"></script>
+<script src="effects-data.js"></script><script src="music-data.js"></script><script src="game.js?v=0.1.5"></script>
 </body>
 </html>

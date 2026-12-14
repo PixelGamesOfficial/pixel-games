@@ -1,0 +1,16 @@
+PIXEL GAMES SDK v1 — COMO PUBLICAR JOGOS HTML
+
+1. Crie o jogo HTML autocontido. Inclua uma captura real do menu para a capa.
+2. Inclua um manifesto JSON dentro do HTML, com IDs únicos e permanentes:
+<script type="application/json" id="pg-manifest">
+{"version":1,"controls":"tap","achievements":[{"id":"first_win","name":"Primeira vitória","desc":"Vença uma partida.","icon":"★"}]}
+</script>
+3. Quando o jogador realmente cumprir a condição no código do jogo, chame:
+window.PixelGames?.unlock('first_win');
+O site injeta o SDK automaticamente na publicação local. Não use unlock no carregamento do jogo. O manifesto define o catálogo, não as condições de vitória: estas são verificadas pelo próprio jogo.
+4. Opcional: window.PixelGames?.isUnlocked('first_win') verifica o estado já recebido pelo SDK. A sincronização inicial é assíncrona.
+5. Selecione o controle mobile no formulário. swipe = arrastar em 4 direções (setas), wasd = WASD, drag = eventos de mouse ao arrastar, tap = cliques nativos do navegador, native = controles de toque implementados pelo jogo. Para swipe/wasd/drag o alvo precisa ser canvas ou ter atributo data-pg-surface. A ponte gera eventos sintéticos; jogos que exigem eventos confiáveis, teclas especiais, multitouch ou controles complexos precisam de integração própria. Os botões HTML continuam sendo tocáveis.
+6. Teste o jogo localmente no celular e no computador. Verifique as conquistas no perfil.
+7. Exporte o pacote de publicação e envie os arquivos extraídos ao GitHub. O catálogo inclui a lista de conquistas e o HTML inclui a ponte. Mantenha o catálogo e os IDs do jogo ao atualizar.
+
+O site concede 25 XP por conquista, uma vez por perfil local e por jogo. Sem manifesto não há conquistas integradas. O GitHub Pages não oferece um servidor de validação; XP e perfis são locais e manipuláveis. Não use para competição confiável. Não publique jogos sem autorização. Revise o código de terceiros; isolamento não é antivírus.
