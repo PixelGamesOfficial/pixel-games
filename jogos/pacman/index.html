@@ -167,7 +167,7 @@ body.reduce-motion #awardToast.pop{animation:none}
 .updates-window .window-close{grid-column:2;grid-row:1}
 }
 </style>
-<style>@media(any-pointer:coarse){.keys{display:grid;touch-action:none}.keys button{min-width:44px;min-height:44px;touch-action:none}.game-tools button{min-height:44px;padding:8px}.mobile{display:inline}.desktop{display:none}#game{touch-action:none}.game-tools{flex-wrap:wrap;gap:5px}}</style></head>
+<style>@media(any-pointer:coarse){.keys{display:grid;touch-action:none}.keys button{min-width:44px;min-height:44px;touch-action:none}.game-tools button{min-height:44px;padding:8px}.mobile{display:inline}.desktop{display:none}#game{touch-action:none}.game-tools{flex-wrap:wrap;gap:5px}}</style><style>#pgStick{display:none;position:absolute;bottom:8px;left:8px;width:clamp(66px,22vw,106px);aspect-ratio:1;z-index:4;border:2px solid #ffffff85;background:#111b;border-radius:50%;touch-action:none;place-items:center;user-select:none}#pgStick i{display:block;width:42%;aspect-ratio:1;background:#ffe766cc;border:2px solid #fff7;border-radius:50%;pointer-events:none}@media(any-pointer:coarse){.keys{display:none!important}.stage:not(.arcade) #pgStick{display:grid}#game{touch-action:none;user-select:none}}</style></head>
 <body>
 <main aria-label="Pac-Man Modded">
 <div id="attractBackdrop" aria-hidden="true"><canvas id="attractGame"></canvas><div class="attract-shade"></div></div>
@@ -323,7 +323,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details><button data-action="home" c
 <div id="menuSoundtrack" aria-label="Música do menu"><canvas id="musicMeter" width="144" height="20" aria-hidden="true"></canvas><p id="menuTrackName">CLIQUE OU PRESSIONE UMA TECLA PARA O SOM</p><div><button id="menuMusicToggle" aria-pressed="false">TOCAR MÚSICA</button><button id="menuMusicNext" aria-label="Próxima música">PRÓXIMA ›</button></div></div>
 </section>
 <div id="gameShell" class="game-shell" hidden>
-<div class="stage"><canvas id="world" width="960" height="600" aria-hidden="true"></canvas><canvas id="game" width="960" height="600" tabindex="0" role="img" aria-label="Pac-Man 3D em primeira pessoa. WASD anda, mouse olha, setas movem e giram. Enter inicia, P pausa."></canvas></div>
+<div class="stage"><canvas id="world" width="960" height="600" aria-hidden="true"></canvas><canvas id="game" width="960" height="600" tabindex="0" role="img" aria-label="Pac-Man 3D em primeira pessoa. WASD anda, mouse olha, setas movem e giram. Enter inicia, P pausa."></canvas><div id="pgStick" aria-label="Analógico de movimento"><i></i></div></div>
 
 <div id="resultActions" hidden><button id="resultReplay">JOGAR NOVAMENTE</button><button id="resultHome">MENU</button></div><nav class="game-tools" aria-label="Comandos"><button id="pause">PAUSA</button><button id="gameView">2D / 3D</button><button id="gameMenu">MENU</button><button id="superBoost" hidden aria-label="Segure para supervelocidade">SUPER SPEED</button><button id="palFire" hidden>PODER · X</button></nav><p id="gameStatus" class="game-status"></p>
 <aside id="aiLab" hidden aria-label="Laboratório de IA"><div class="lab-tools"><button id="labRun">CONGELAR</button><button id="labStep">PASSO +0,1s</button><button id="labSpeed">TEMPO: 1×</button><button id="labAuto">PAC-MAN: IA</button><button id="labTargets">ALVOS: SIM</button><button id="labPaths">ROTAS: SIM</button><button id="labFocus">FOCO: TODOS</button></div><p id="labMode"></p><div id="labDetails"></div><p class="note">QUADRADO = ALVO · LINHA = PREVISÃO COM ALVO ATUAL<br>UM ALVO PODE FICAR FORA DO LABIRINTO. O FANTASMA ESCOLHE O CAMINHO MAIS PRÓXIMO.</p></aside>
@@ -332,6 +332,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details><button data-action="home" c
 </div>
 <div id="awardToast" role="status" aria-live="polite" aria-atomic="true" hidden><b aria-hidden="true"></b><div><span>CONQUISTA DESBLOQUEADA!</span><strong></strong></div></div>
 </main>
-<script src="effects-data.js"></script><script src="music-data.js"></script><script src="game.js?v=0.1.5"></script>
+<script src="effects-data.js"></script><script src="music-data.js"></script><script src="game.js?v=0.2.1"></script>
 </body>
 </html>

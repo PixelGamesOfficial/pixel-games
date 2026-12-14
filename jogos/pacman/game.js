@@ -13,7 +13,7 @@ function readPreferences(){try{const p=JSON.parse(localStorage.getItem('pacman-m
 let preferences=readPreferences(),menuScreen='home',settingsBack='home',practiceMode=false,practiceStage=1,practiceInvincible=false,selectPractice=false,activeOld=false,activeCartoon=false,activeSue=false;
 function persistPreferences(){try{localStorage.setItem('pacman-modded-settings',JSON.stringify(preferences));}catch{}}
 function showScreen(name){
- if(menuScreen==='game'&&name!=='game')trophies.save();menuScreen=name;syncShowcase();held.clear();drag=null;document.getElementById('attractBackdrop').hidden=name==='game';menuMusic.sync();
+ if(menuScreen==='game'&&name!=='game')trophies.save();menuScreen=name;syncShowcase();held.clear();resetStick();drag=null;document.getElementById('attractBackdrop').hidden=name==='game';menuMusic.sync();
  document.getElementById('front').hidden=name==='game';document.getElementById('gameShell').hidden=name!=='game';
  for(const panel of document.querySelectorAll('[data-screen]'))panel.hidden=panel.dataset.screen!==name;
  if(name!=='game'){unlockMouse();sound.update();requestAnimationFrame(()=>{document.querySelector('[data-screen="'+name+'"] button:not([hidden]):not(:disabled)')?.focus();});}
@@ -450,13 +450,13 @@ function update(dt){if(menuScreen!=='game'||paused||practiceMode&&practiceFrozen
  collide();
 }
 // First-person rendering and controls. Pure WebGL; every mesh is generated here.
-const held=new Set();let yaw=Math.PI,pitch=-.055,showMap=true,portalFlash=0,mouseLocked=false;
+const held=new Set();let stickX=0,stickY=0,stickPointer=null;let yaw=Math.PI,pitch=-.055,showMap=true,portalFlash=0,mouseLocked=false;
 let CW=960,CH=600;let renderScale=1,perfSum=0,perfCount=0,stableFrames=0;
 function resetView(){yaw=Math.PI;pitch=-.055;held.clear();portalFlash=0;}
 function moveFirstPerson(dt,actor=pac){if(junior()&&actor===pac)actor.chew=Math.max(0,actor.chew-dt);
  let turn=(held.has('ArrowRight')||held.has('KeyE')?1:0)-(held.has('ArrowLeft')||held.has('KeyQ')?1:0);yaw+=turn*2.35*dt;
  let f=(held.has('KeyW')||held.has('ArrowUp')?1:0)-(held.has('KeyS')||held.has('ArrowDown')?1:0),s=(held.has('KeyD')?1:0)-(held.has('KeyA')?1:0);
- let len=Math.hypot(f,s);if(len){f/=len;s/=len;const speed=(actor===pac?(gameVariant==='super'?(superActive()?(superBoost()?11:7.5):6.1):(fright>0?4.95:4.45)*(junior()&&actor.chew>0?.52:1)):ghostSpeed(actor)*.64)*dt,dx=(Math.cos(yaw)*f-Math.sin(yaw)*s)*speed,dz=(Math.sin(yaw)*f+Math.cos(yaw)*s)*speed;
+ f-=stickY;s+=stickX;let len=Math.hypot(f,s);if(len){const scale=Math.max(1,len);f/=scale;s/=scale;const speed=(actor===pac?(gameVariant==='super'?(superActive()?(superBoost()?11:7.5):6.1):(fright>0?4.95:4.45)*(junior()&&actor.chew>0?.52:1)):ghostSpeed(actor)*.64)*dt,dx=(Math.cos(yaw)*f-Math.sin(yaw)*s)*speed,dz=(Math.sin(yaw)*f+Math.cos(yaw)*s)*speed;
  const ox=actor.x,oz=actor.y;if(canStand(actor.x+dx,actor.y))actor.x+=dx;if(canStand(actor.x,actor.y+dz))actor.y+=dz;
  if(tunnelRows.some(row=>Math.abs(actor.y-row)<.5)){if(actor.x<-.5){actor.x+=W;portalFlash=.35;}else if(actor.x>=W-.5){actor.x-=W;portalFlash=.35;}}
  const dist=Math.min(.15,Math.hypot(actor.x-ox,actor.y-oz));actor.travel+=dist;
@@ -853,7 +853,7 @@ function drawFirstPerson(){
 function unlockMouse(){if(document.pointerLockElement===canvas)document.exitPointerLock();}
 function lockMouse(){if(viewMode==='2d'||matchMedia('(pointer:coarse)').matches||!canvas.requestPointerLock)return;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch{}}
 function togglePause(){if(state==='title'||state==='gameover')return;if(menuScreen==='pause'){resumeSession();return;}if(menuScreen!=='game')return;paused=true;showScreen('pause');sound.update();}
-function autoPause(){held.clear();if(menuScreen==='game'&&!paused&&state!=='title'&&state!=='gameover'){paused=true;showScreen('pause');sound.update();}}
+function autoPause(){held.clear();resetStick();if(menuScreen==='game'&&!paused&&state!=='title'&&state!=='gameover'){paused=true;showScreen('pause');sound.update();}}
 const movementKeys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyQ','KeyE'];
 window.addEventListener('keydown',e=>{if(handleMenuKey(e))return;if(isPal()&&state==='playing'&&!paused&&['Space','KeyX'].includes(e.code)){e.preventDefault();if(!e.repeat)palFire();return;}if(gameVariant==='super'&&state==='playing'&&['Space','ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();held.add(e.code);return;}if(state==='coffee'&&['Enter','Space'].includes(e.code)){e.preventDefault();if(!e.repeat)finishCoffee();return;}if(movementKeys.includes(e.code)){e.preventDefault();sound.unlock();directionInput(e.code);return;}if(['Enter','Space','KeyP','KeyM','Tab','Escape','KeyF','KeyV'].includes(e.code)){e.preventDefault();if(e.repeat)return;if(e.code==='Enter'){if(state==='title'||state==='gameover')start();else if(paused)togglePause();}else if(e.code==='KeyV')setViewMode(viewMode==='2d'?'3d':'2d');else if(e.code==='KeyM')sound.toggle();else if(e.code==='Tab')showMap=!showMap;else if(e.code==='KeyF')fullscreen();else if(e.code==='Escape'){if(!paused&&state!=='title'&&state!=='gameover')togglePause();}else togglePause();}});
 window.addEventListener('keyup',e=>held.delete(e.code));
@@ -863,7 +863,12 @@ document.getElementById('start').onclick=()=>{if(state==='title'||state==='gameo
 function fullscreen(){const el=document.querySelector('main');try{const promise=document.fullscreenElement?document.exitFullscreen():el.requestFullscreen();promise?.catch(()=>{});}catch{}}
 document.getElementById('full').onclick=fullscreen;
 for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);sound.unlock();if(state==='title'||state==='gameover')start();directionInput(b.dataset.key);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>held.delete(b.dataset.key));}
-let drag=null;canvas.addEventListener('pointerdown',e=>{sound.unlock();canvas.focus();if(state==='gameover')return;if(state==='coffee'){finishCoffee();return;}if(state==='title'||state==='gameover'){start();return;}if(paused){togglePause();return;}if(e.pointerType==='mouse')lockMouse();if(drag)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};if(e.pointerType!=='mouse')canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId||mouseLocked||paused)return;if(viewMode==='2d'){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.max(Math.abs(dx),Math.abs(dy))>12){directionInput(Math.abs(dx)>Math.abs(dy)?dx>0?'ArrowRight':'ArrowLeft':dy>0?'ArrowDown':'ArrowUp');drag.x=e.clientX;drag.y=e.clientY;}return;}yaw+=(e.clientX-drag.x)*.006;pitch=Math.max(-.65,Math.min(.65,pitch-(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{if(drag?.id===e.pointerId)drag=null;});
+function resetStick(){const stick=document.getElementById('pgStick');const old=stickPointer;stickPointer=null;stickX=stickY=0;if(stick){stick.querySelector('i').style.transform='translate(0px,0px)';if(old!==null&&stick.hasPointerCapture(old))try{stick.releasePointerCapture(old)}catch{}}}
+const stick=document.getElementById('pgStick');
+function moveStick(e){const r=stick.getBoundingClientRect(),radius=Math.max(1,r.width*.32),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),factor=Math.min(1,radius/Math.max(1,len));stickX=len<radius*.13?0:dx*factor/radius;stickY=len<radius*.13?0:dy*factor/radius;stick.querySelector('i').style.transform=`translate(${stickX*radius}px,${stickY*radius}px)`;}
+stick.addEventListener('pointerdown',e=>{if(viewMode!=='3d'||paused||menuScreen!=='game'||stickPointer!==null)return;e.preventDefault();sound.unlock();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)moveStick(e)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(e.pointerId===stickPointer)resetStick()});
+let drag=null;canvas.addEventListener('pointerdown',e=>{sound.unlock();canvas.focus();if(state==='gameover')return;if(state==='coffee'){finishCoffee();return;}if(state==='title'||state==='gameover'){start();return;}if(paused){togglePause();return;}if(e.pointerType==='mouse')lockMouse();if(drag)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};if(e.pointerType!=='mouse')canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId||mouseLocked||paused)return;if(viewMode==='2d'){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.max(Math.abs(dx),Math.abs(dy))>9){directionInput(Math.abs(dx)>Math.abs(dy)?dx>0?'ArrowRight':'ArrowLeft':dy>0?'ArrowDown':'ArrowUp');drag.x=e.clientX;drag.y=e.clientY;}return;}yaw+=(e.clientX-drag.x)*.006;pitch=Math.max(-.65,Math.min(.65,pitch-(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{if(drag?.id===e.pointerId)drag=null;});
 window.addEventListener('blur',autoPause);document.addEventListener('visibilitychange',()=>{if(document.hidden){autoPause();accumulator=0;lastFrame=0;}});
 glCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();autoPause();rendererError='RESTAURANDO GRAFICOS';});glCanvas.addEventListener('webglcontextrestored',()=>{rendererError='';lastDotStamp='';init3D();});
 function adaptResolution(dt){if(menuScreen!=='game'||viewMode!=='3d'||!gl||rendererError||dt<=0||document.hidden)return;perfSum+=dt;perfCount++;if(perfCount>=90){const avg=perfSum/perfCount;
@@ -1403,7 +1408,7 @@ window.addEventListener('resize',fitArcade);document.addEventListener('fullscree
 document.getElementById('scale').onclick=()=>{arcadeScale=arcadeScale%3+1;fitArcade();};
 function directionInput(code){if(state==='gameover'||state==='coffee')return;if(viewMode==='2d'&&code in DIRKEY){if(state==='title'||state==='gameover')start();controlledActor().want=DIRKEY[code];}else held.add(code);}
 function moveArcade(dt){if(pac.want===opposite(pac.dir)&&pac.moving)reverseNow(pac);if(pac.chew>0){pac.chew-=dt;return;}const ox=pac.x,oy=pac.y,speed=fright>0?(level===1?6.85:7.3):(level===1?6.1:level<5?6.85:level<21?7.6:6.85);advance(pac,dt,speed,choosePac,collect);if(Math.abs(pac.x-ox)+Math.abs(pac.y-oy)>0)pac.travel+=speed*dt;}
-function setViewMode(next){if(next!=='2d'&&next!=='3d'||activeOld&&menuScreen==='game'&&next==='3d')return;const previous=viewMode;switchingView=true;viewMode=next;syncShowcase();held.clear();drag=null;unlockMouse();mouseLocked=false;
+function setViewMode(next){if(next!=='2d'&&next!=='3d'||activeOld&&menuScreen==='game'&&next==='3d')return;const previous=viewMode;switchingView=true;viewMode=next;syncShowcase();held.clear();resetStick();drag=null;unlockMouse();mouseLocked=false;
  if(pac){if(previous==='3d'&&next==='2d'){if(!hunting())snapPacToMaze();else if(['normal','frightened'].includes(controlledActor().state))snapActorToMaze(controlledActor());}yaw=[-Math.PI/2,Math.PI,Math.PI/2,0][controlledActor().dir];pitch=-.055;
  if(isPal()&&previous==='2d'&&next==='3d'&&menuScreen==='game'){
   const actor=controlledActor(),opts=superOptions(actor);
@@ -1417,7 +1422,7 @@ function setViewMode(next){if(next!=='2d'&&next!=='3d'||activeOld&&menuScreen===
  CW=next==='2d'?448:960;CH=next==='2d'?632:600;canvas.width=CW;canvas.height=CH;ctx.imageSmoothingEnabled=false;glCanvas.style.display=next==='2d'?'none':'block';document.querySelector('.stage').classList.toggle('arcade',next==='2d');
  document.getElementById('mode2d').setAttribute('aria-pressed',String(next==='2d'));document.getElementById('mode3d').setAttribute('aria-pressed',String(next==='3d'));
  document.querySelector('.help .desktop').textContent=next==='2d'?'SETAS / WASD · MOVER     ESC · MENU':'WASD · MOVER     MOUSE · OLHAR     ESC · MENU';
- document.querySelector('.help .mobile').textContent=next==='2d'?'USE AS SETAS PARA MOVER':'SETAS · MOVER / GIRAR     ARRASTE · OLHAR';
+ document.querySelector('.help .mobile').textContent=next==='2d'?'DESLIZE O DEDO NA TELA PARA MOVER':'ANALÓGICO · MOVER     ARRASTE A CENA · OLHAR';
  updateRoleUI();fitArcade();canvas.setAttribute('aria-label',next==='2d'?'Pac-Man arcade. Você controla '+actorName()+'. Use setas ou WASD.':'Primeira pessoa. Você controla '+actorName()+'. WASD anda e mouse olha.');accumulator=0;lastFrame=0;setTimeout(()=>switchingView=false,150);if(menuScreen==='game')canvas.focus();}
 function draw(){if(menuScreen!=='game')return;updateEndControls();if(state==='coffee'){drawCoffee();return;}if(viewMode==='2d')drawArcade();else drawFirstPerson();if(state==='gameover')drawResults();updateRoleUI();if(practiceMode)drawLabPanel();}
 document.getElementById('mode2d').onclick=()=>setViewMode('2d');document.getElementById('mode3d').onclick=()=>setViewMode('3d');
