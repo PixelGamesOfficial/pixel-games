@@ -1,0 +1,13 @@
+PIXEL GAMES™ V0.1.3
+
+Extraia o ZIP inteiro. Use VS Code + Live Server ou execute python -m http.server 8000 na pasta e abra http://localhost:8000.
+
+CONQUISTAS: selecione um jogo já aberto no perfil. O BONG possui 91 conquistas integradas. Outros jogos só terão conquistas quando sua integração for implementada.
+PUBLICAR: abra Publicar jogo e envie um HTML autocontido de até 30 MB. O HTML é armazenado em IndexedDB e roda em um iframe isolado, sem acesso ao armazenamento do portal. Alguns jogos que exigem armazenamento próprio, arquivos externos ou recursos especiais podem não funcionar nesse modo.
+COMPARTILHAR: no painel Publicar jogo, exporte o pacote ZIP. Extraia na raiz deste projeto e envie as mudanças ao repositório GitHub. O pacote inclui os HTMLs e catalogo-publicado.json. Antes de exportar, abra a versão atual do site por HTTP/HTTPS para carregar os lançamentos compartilhados. Se dois desenvolvedores exportarem ao mesmo tempo, revisem e mesclem o JSON para não sobrescrever entradas. O envio ao GitHub é manual. Não publique conteúdo sem autorização.
+PAC-MAN: pode ser enviado pela publicação local e exportado; o cartão reservado original pode ser ativado pelo painel Desenvolvedores se colocar o arquivo em jogos/pacman/index.html.
+MÚSICA: clique em ♫ Ligar no cabeçalho, ajuste o volume. Pausa enquanto um jogo está aberto e volta ao sair.
+
+LIMITES: perfis, amigos, favoritos, notas, ranking e XP permanecem locais, sem autenticação real ou permissões de administrador. Limpar os dados do navegador apaga o progresso e os uploads locais. O BONG multiplayer depende de internet e PeerJS. O Pac-Man não está incluído.
+
+REVISÃO: as oito faixas originais do BONG estão em jogos/bong/audio, como MP3 independentes. O código e o CSS também estão em arquivos separados. Use HTTP/HTTPS (Live Server) para carregar as faixas e preservar a integração de armazenamento. O BONG usa a biblioteca PeerJS 1.5.5 apenas ao iniciar uma sala online. Jogos adicionados por terceiros continuam isolados do armazenamento do portal; não permita código desconhecido. A revisão não substitui uma análise de antivírus. Se houver alerta, não ignore nem desative a proteção.
