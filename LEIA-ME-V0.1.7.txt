@@ -1,0 +1,1 @@
+Atualize sobre V0.1.6. Extraia o ZIP e envie os arquivos e a pasta assets ao GitHub. Não apague arquivos anteriores. Para ativar recursos globais, use o pacote ONLINE separado. As funções locais já funcionam sem configuração. Conquistas e platina são locais. Não sobrescreva online-config.js com arquivo vazio depois de configurar.

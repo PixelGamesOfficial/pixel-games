@@ -14,3 +14,8 @@ O site injeta o SDK automaticamente na publicação local. Não use unlock no ca
 7. Exporte o pacote de publicação e envie os arquivos extraídos ao GitHub. O catálogo inclui a lista de conquistas e o HTML inclui a ponte. Mantenha o catálogo e os IDs do jogo ao atualizar.
 
 O site concede 25 XP por conquista, uma vez por perfil local e por jogo. Sem manifesto não há conquistas integradas. O GitHub Pages não oferece um servidor de validação; XP e perfis são locais e manipuláveis. Não use para competição confiável. Não publique jogos sem autorização. Revise o código de terceiros; isolamento não é antivírus.
+
+V0.1.7 — IMAGENS E PLATINA
+Cada conquista pode ter o campo "image" com uma imagem PNG/JPEG/WebP data URL base64 (até 85.000 caracteres, até 256x256). Use a imagem original do jogo, não URLs externas, SVG ou HTML. O campo "icon" continua como símbolo alternativo. O manifesto pode ter "platinum":{"name":"Mestre do jogo","color":"#a9e5ff"}. O formulário permite alterar nome e cor antes da revisão.
+A platina exige 100% das conquistas ativas, com pelo menos uma conquista. O título pode ser equipado no perfil local. Mudanças na lista de conquistas podem alterar a elegibilidade. Os títulos não são verificados por servidor.
+Imagens precisam de revisão visual humana, incluindo imagens das conquistas; validação de formato não é moderação. O mantenedor deve copiar achievements e platinum do relatório de revisão para o registro aprovado de catalogo-publicado.json, sem executar HTML não confiável. Mantenha IDs estáveis.
