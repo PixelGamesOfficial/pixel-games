@@ -1,0 +1,13 @@
+PIXEL GAMES™ — V0.2.2 | Cadastro online
+
+Pré-requisito: V0.2.1 instalada e SQL V0.2.1 R2 executado. Não substitua online-config.js. Não há nova migração SQL.
+1. Extraia o ZIP. Envie index.html, conta.html e a pasta assets à raiz do GitHub. Aguarde a publicação.
+2. Com um responsável, no Supabase, Authentication > URL Configuration, ajuste Site URL para https://pixelgamesofficial.github.io/pixel-games/ e adicione https://pixelgamesofficial.github.io/pixel-games/conta.html aos Redirect URLs.
+3. Configure Custom SMTP (Authentication > Emails/SMTP Settings), usando um serviço de e-mail transacional autorizado. O SMTP padrão só envia para membros da equipe do projeto. Não publique credenciais SMTP. Mantenha confirmação de e-mail ativa, senha mínima de 12 caracteres, cadastro anônimo desativado e limites de envio/requisições.
+4. Configure Cloudflare Turnstile para pixelgamesofficial.github.io. Em Authentication > Bot and Abuse Protection do Supabase, escolha Turnstile e insira a Secret key somente no painel do Supabase. A Site key pública vai em assets/auth-settings.js. A página suporta o widget Turnstile para login, cadastro e recuperação.
+5. Depois de revisar as permissões do banco e testar com contas autorizadas, habilite Allow new users to sign up em Authentication > Sign In / Providers. Altere publicSignup para true no assets/auth-settings.js, mantendo a Site key preenchida. Faça commit.
+6. Teste com um e-mail externo autorizado, confirme o e-mail, entre, saia, recupere a senha e confira que os dados de duas contas ficam separados. Não use senha de e-mail. Verifique também em mobile.
+
+O cadastro vem desligado no arquivo de configuração para evitar abrir o serviço antes de configurar proteção e envio de e-mails. Amizades por código e presença opcional; avatar compartilhado continua sujeito a revisão. Não libere publicação de conteúdo de terceiros sem moderação real, privacidade e denúncia adequadas.
+
+Validação realizada: sintaxe JavaScript e integridade do pacote. Sem teste no Supabase real; não é auditoria de segurança. Não substitui revisão de privacidade, moderação e proteção de contas antes de lançamento público.
