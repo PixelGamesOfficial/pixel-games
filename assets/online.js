@@ -2,6 +2,7 @@
 const c=window.PG_ONLINE_CONFIG||{}, url=String(c.url||'').trim(), apiKey=String(c.key||'').trim();
 function legacyAnon(k){try{return k.split('.').length===3&&JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='anon'}catch{return false}}
 const legacy=legacyAnon(apiKey),enabled=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url)&&(/^sb_publishable_[A-Za-z0-9_-]+$/.test(apiKey)||legacy);
+const configError=!window.PG_ONLINE_CONFIG?'Arquivo assets/online-config.js não carregado. Confira se existe na raiz correta.':!url?'Project URL vazia no online-config.js.':!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url)?'Project URL inválida. Use o endereço HTTPS do projeto, sem caminhos adicionais.':!apiKey?'Chave publicável vazia no online-config.js.':!enabled?'Chave inválida: use apenas a Publishable key ou a anon key pública. Nunca use chaves secretas.':'';
 const base=enabled?url.replace(/\/$/,''):'',key='pg-online-session-v1:'+base;let session=null,view=null,stats={},busy=false,refreshing=null,error='',statsOK=false;
 try{session=enabled?JSON.parse(sessionStorage.getItem(key)||'null'):null}catch{}
 function keep(v){session=v;try{if(v)sessionStorage.setItem(key,JSON.stringify(v));else sessionStorage.removeItem(key)}catch{}}
@@ -15,6 +16,6 @@ async function updateStats(){if(!enabled)return;try{stats=await rpc('stats')||{}
 async function mutate(action,args={}){try{await rpc(action,args);return await refresh()}catch(e){error=e.message;throw e}}
 async function progress(action,args={}){return request('/rest/v1/rpc/pg_progress_v1',{action,args},await token())}
 async function logout(){try{if(session)await rpc('presence',{visible:false});if(session)await request('/auth/v1/logout',{},await token())}catch{}finally{keep(null);view=null;error='';try{await updateStats()}catch{}}}
-window.PGOnline={enabled,login,logout,refresh,updateStats,mutate,progress,get signed(){return !!session},get view(){return view},get stats(){return stats},get statsOK(){return statsOK},get error(){return error}};
+window.PGOnline={enabled,configError,login,logout,refresh,updateStats,mutate,progress,get signed(){return !!session},get view(){return view},get stats(){return stats},get statsOK(){return statsOK},get error(){return error}};
 setInterval(async()=>{if(!enabled||busy)return;busy=true;try{if(session){if(view?.me?.visible&&!document.hidden)await rpc('heartbeat');await refresh()}else await updateStats()}catch(e){error=e.message}finally{busy=false;window.dispatchEvent(new Event('pg-online-refresh'))}},30000);
 })();

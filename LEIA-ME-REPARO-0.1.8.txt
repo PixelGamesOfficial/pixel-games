@@ -1,0 +1,4 @@
+PIXEL GAMES — 0.1.8-R2
+Extraia este ZIP. Envie index.html e a pasta assets diretamente para a raiz do repositório, na branch publicada pelo GitHub Pages. Não envie o ZIP fechado nem a pasta externa.
+O pacote contém todos os arquivos da interface acumulados até 0.1.8, exceto assets/online-config.js (preserve o seu). Não substitui jogos, catálogo publicado, arquivo de verificação Google ou banco SQL. Requer jogos já instalados.
+Após Commit changes e Actions verde, abra https://pixelgamesofficial.github.io/pixel-games/?v=018r2 e confira BUILD 0.1.8-R2. Em Meu perfil, use Testar conexão. Se houver erro, leia o diagnóstico. Use somente a chave publicável, nunca chave secreta ou senha do banco. Mantenha cadastro público desativado e teste com contas autorizadas separadas. Não execute novamente a migração SQL já instalada.
