@@ -13,6 +13,31 @@ window.addEventListener('storage',e=>{if(e.key!==key||!enabled)return;const next
 function explain(r,d,path){const code=d?.code||d?.error_code||'';if(code==='signup_disabled')return 'Cadastro ainda desativado no Supabase.';if(code==='email_address_not_authorized')return 'O serviço SMTP ainda não permite enviar e-mails a jogadores externos.';if(code==='captcha_failed')return 'Verificação anti-robô inválida. Tente novamente.';if(code==='weak_password')return 'Escolha uma senha mais forte.';if(code==='invalid_credentials'||(path.includes('grant_type=password')&&r.status===400&&!['email_not_confirmed'].includes(code)))return 'E-mail ou senha inválidos. Se for novo jogador, crie a conta e confirme o e-mail.';if(code==='email_not_confirmed')return 'Confirme o e-mail da conta autorizada.';if(code==='PGRST202'||r.status===404)return 'Função do banco não encontrada. Confira o SQL de configuração.';if(r.status===401)return 'Chave publicável inválida ou sessão expirada. Confira a configuração e entre novamente.';if(r.status===403)return 'Acesso recusado. Confira as permissões do banco.';if(r.status===429)return 'Muitas tentativas. Tente novamente mais tarde.';return 'Operação recusada pelo servidor (HTTP '+r.status+'). Confira a configuração e os logs do Supabase.'}
 async function request(path,body,token){let r;try{r=await fetch(base+path,{method:'POST',headers:{apikey:apiKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:legacy?{Authorization:'Bearer '+apiKey}:{})},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(12000)})}catch{throw Error('Não foi possível conectar ao servidor. Confira internet e Project URL.')}const data=await r.json().catch(()=>null);if(!r.ok){const err=Error(explain(r,data,path));err.status=r.status;err.code=data?.code||data?.error_code||'';throw err}return data}
 async function login(email,password,persist=true,captchaToken=""){if(!enabled)throw Error('Servidor não configurado: confira a URL e a chave publicável.');try{const x=await request('/auth/v1/token?grant_type=password',{email,password,...(captchaToken?{gotrue_meta_security:{captcha_token:captchaToken}}:{})});if(!x?.access_token||!x?.user?.id)throw Error('Resposta de autenticação inválida.');epoch++;remember=persist;keep(x);view=null;await refresh()}catch(e){error=e.message;throw e}}
+// Google OAuth: PKCE verifier stays in this tab, never in the URL.
+const oauthKey=key+':google-pkce';
+async function startGoogle(persist=true){
+ if(!enabled)throw Error('Servidor não configurado.');
+ if(!window.PG_AUTH_SETTINGS?.googleEnabled)throw Error('Login Google ainda não ativado pelo responsável.');
+ if(!crypto?.subtle)throw Error('Abra o site por HTTPS.');
+ const enc=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ const verifier=enc(crypto.getRandomValues(new Uint8Array(48)));
+ const challenge=enc(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
+ const callback=new URL('conta.html',location.href);callback.search='';callback.hash='';
+ sessionStorage.setItem(oauthKey,JSON.stringify({verifier,persist:!!persist,created:Date.now()}));
+ const dest=new URL(base+'/auth/v1/authorize');dest.search=new URLSearchParams({provider:'google',redirect_to:callback.href,code_challenge:challenge,code_challenge_method:'s256',prompt:'select_account'}).toString();
+ location.assign(dest.href);
+}
+async function finishGoogle(code){
+ if(!enabled)throw Error('Servidor não configurado.');
+ let pending;try{pending=JSON.parse(sessionStorage.getItem(oauthKey)||'null')}catch{}
+ sessionStorage.removeItem(oauthKey);
+ if(!pending?.verifier||Date.now()-pending.created>15*60*1000)throw Error('Login expirado ou aberto em outra aba. Inicie novamente.');
+ const x=await request('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:pending.verifier});
+ if(!x?.access_token||!x?.refresh_token||!x?.user?.id)throw Error('Resposta de autenticação inválida.');
+ // Do not retain the Google provider access/refresh tokens or profile metadata.
+ epoch++;remember=pending.persist;view=null;keep({access_token:x.access_token,refresh_token:x.refresh_token,expires_at:x.expires_at||Math.floor(Date.now()/1000)+(x.expires_in||3600),user:{id:x.user.id}});
+ await refresh();
+}
 async function token(){if(!session)throw Error('Entre na conta online.');if(!session.expires_at||session.expires_at*1000<Date.now()+60000){if(!refreshing){const currentEpoch=epoch;const rotate=async()=>{if(currentEpoch!==epoch||!session)throw Error('Sessão encerrada.');if(remember){const shared=read(localStorage);if(shared?.user?.id===session.user.id)session=shared}if(session.expires_at&&session.expires_at*1000>=Date.now()+60000)return;try{const old=session;const next=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:old.refresh_token});if(currentEpoch!==epoch||!session)throw Error('Sessão encerrada.');if(!next?.access_token||!next?.refresh_token||next?.user?.id!==old.user.id)throw Error('Resposta de sessão inválida.');keep(next)}catch(e){if(currentEpoch===epoch&&['refresh_token_not_found','refresh_token_already_used','session_not_found','session_expired'].includes(e.code)){const shared=remember?read(localStorage):null;if(shared?.user?.id===session?.user?.id&&shared?.refresh_token!==session?.refresh_token){session=shared;return}clearLocal();window.dispatchEvent(new Event('pg-account-changed'))}throw e}};refreshing=(navigator.locks?.request? navigator.locks.request(key,rotate):rotate()).finally(()=>{refreshing=null})}await refreshing}if(!session)throw Error('Entre novamente.');return session.access_token}
 async function rpc(action,args={}){if(!enabled)throw Error('Servidor não configurado.');return request('/rest/v1/rpc/pg_online',{action,args},action==='stats'&&!session?null:await token())}
 async function refresh(){if(!session)return;const currentEpoch=epoch;try{const x=await rpc('state');if(currentEpoch!==epoch||!session)return;if(!x?.me?.id)throw Error('Perfil online não retornado pelo servidor.');view=x;stats=view.stats||{};statsOK=true;error='';return view}catch(e){if(currentEpoch===epoch){view=null;statsOK=false;error=e.message}throw e}}
@@ -20,6 +45,6 @@ async function updateStats(){if(!enabled)return;try{stats=await rpc('stats')||{}
 async function mutate(action,args={}){try{await rpc(action,args);return await refresh()}catch(e){error=e.message;throw e}}
 async function progress(action,args={}){return request('/rest/v1/rpc/pg_progress_v1',{action,args},await token())}
 async function logout(){const old=session;clearLocal();let revoked=true;if(old){try{await request('/rest/v1/rpc/pg_online',{action:'presence',args:{visible:false}},old.access_token)}catch{}try{await request('/auth/v1/logout?scope=local',{},old.access_token)}catch{revoked=false}}try{await updateStats()}catch{}return revoked}
-window.PGOnline={enabled,configError,login,logout,refresh,updateStats,mutate,progress,get signed(){return !!session},get view(){return view},get stats(){return stats},get statsOK(){return statsOK},get error(){return error},get storageWarning(){return storageWarning}};
+window.PGOnline={enabled,configError,login,startGoogle,finishGoogle,logout,refresh,updateStats,mutate,progress,get signed(){return !!session},get view(){return view},get stats(){return stats},get statsOK(){return statsOK},get error(){return error},get storageWarning(){return storageWarning}};
 setInterval(async()=>{if(!enabled||busy)return;busy=true;try{if(session){if(view?.me?.visible&&!document.hidden)await rpc('heartbeat');await refresh()}else await updateStats()}catch(e){error=e.message}finally{busy=false;window.dispatchEvent(new Event('pg-online-refresh'))}},30000);
 })();
