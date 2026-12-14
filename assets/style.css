@@ -16,3 +16,43 @@ main.pg-enter{animation:pg-enter .24s ease-out} .game-card{transition:transform 
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.award-icon img{object-fit:contain;image-rendering:pixelated;padding:5px}.award-icon.locked img{filter:grayscale(1);opacity:.5}.plat-title{display:inline-block;color:var(--plat);font-weight:800;font-size:.82em;border:1px solid currentColor;padding:3px 7px;border-radius:7px;max-width:100%;overflow-wrap:anywhere;margin:4px 0}.game-counts{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#c0b9d7;margin:10px 0}.friend-code{overflow-wrap:anywhere;user-select:all}.panel form input[type=color]{min-height:40px}.listrow{flex-wrap:wrap}.avatar{overflow:hidden}.acct-text .plat-title{display:block}.panel form button{margin-top:6px}
 /* Account controls */
 .pg-remember{display:flex!important;align-items:center;gap:9px}.pg-remember input{width:auto!important;min-width:18px;min-height:18px;margin:0}.profile-head .avatar{flex-shrink:0}#headerLogout{white-space:nowrap}#onlineAvatar .profile-head{margin-top:10px}@media(max-width:550px){#headerLogout{padding:6px 8px}.header-right{gap:5px}.header-right .music-control button{padding:6px}#accountButton{padding:6px}}
+
+
+/* V0.2.0 visual refresh */
+:root{--bg:#0a0913;--bg2:#110f1f;--panel:#161425;--panel2:#201c34;--line:#3f3962;--ink:#f7f5ff;--muted:#b4aecf;--green:#baff57;--purple:#b495ff;--pink:#ff8bcf;--yellow:#ffd761;--shadow:0 16px 42px rgba(0,0,0,.35)}
+body{background:radial-gradient(circle at top, rgba(107,82,255,.12), transparent 26%), linear-gradient(180deg, var(--bg2), var(--bg));font-family:ui-sans-serif,system-ui,Arial,sans-serif}
+header{backdrop-filter:blur(10px);background:rgba(10,9,19,.86);border-bottom:1px solid rgba(180,149,255,.18);position:sticky;top:0;z-index:20}
+header,.shell aside,.panel,.game-card,.stat,.notice,.empty,.update-item,.profile-card,.friends-grid>div{box-shadow:var(--shadow)}
+.brand{gap:12px;font-weight:900;letter-spacing:.06em}
+.brand-icon{width:34px;height:34px;image-rendering:pixelated;filter:drop-shadow(0 0 8px rgba(255,98,98,.35))}
+.logo-icon{display:none}
+.accent{color:var(--green)}
+.shell aside{background:linear-gradient(180deg, rgba(22,20,37,.97), rgba(14,12,25,.97));border-right:1px solid rgba(180,149,255,.14)}
+#nav button{border-radius:14px;border:1px solid transparent;transition:transform .18s ease,background .18s ease,border-color .18s ease, box-shadow .18s ease}
+#nav button:hover,#nav button.active{transform:translateX(4px);background:linear-gradient(180deg, rgba(180,149,255,.16), rgba(186,255,87,.08));border-color:rgba(186,255,87,.38);box-shadow:0 0 0 1px rgba(186,255,87,.18) inset}
+main{padding-bottom:42px}
+.panel,.notice,.empty,.stat,.update-item,.game-card,.friends-grid>div,.profile-card{background:linear-gradient(180deg, rgba(28,24,48,.98), rgba(18,16,31,.98));border:1px solid rgba(180,149,255,.16);border-radius:18px}
+.page-top h1{font-size:clamp(30px,4.2vw,52px);letter-spacing:.02em;margin-bottom:6px}
+.stat{position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;inset:auto -30px -30px auto;width:110px;height:110px;background:radial-gradient(circle, rgba(186,255,87,.22), transparent 65%)}
+.game-card{overflow:hidden;transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease}
+.game-card:hover{transform:translateY(-4px);border-color:rgba(186,255,87,.35)}
+.cover{background:linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.34));padding:10px}
+.cover img{border-radius:12px;border:1px solid rgba(255,255,255,.06)}
+.chip.ready{background:rgba(186,255,87,.16);color:var(--green);border-color:rgba(186,255,87,.3)}
+.card-actions button.primary,button.primary{background:linear-gradient(180deg, #baff57, #8fe03e);color:#0a0b10;border:none;font-weight:900;border-radius:12px}
+.card-actions button.primary:hover,button.primary:hover{transform:translateY(-1px);filter:saturate(1.06)}
+button, input, select, textarea{border-radius:12px}
+button:hover{border-color:rgba(186,255,87,.32)}
+.music-control{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid rgba(180,149,255,.16);background:rgba(255,255,255,.03);border-radius:999px}
+#musicToggle{border-radius:999px;padding:10px 14px;background:linear-gradient(180deg, rgba(180,149,255,.22), rgba(180,149,255,.08))}
+#musicVolume{accent-color:var(--green)}
+.account{background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));border-radius:16px}
+.avatar{border-radius:14px;background:linear-gradient(180deg, rgba(180,149,255,.18), rgba(180,149,255,.04));border:1px solid rgba(180,149,255,.22)}
+.award-icon{width:52px;height:52px;padding:0;overflow:hidden;background:rgba(255,255,255,.03)}
+.award-icon img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.award-icon.locked{filter:grayscale(1) brightness(.7);opacity:.85}
+.game-counts,.muted{color:#bbb6d1}
+.notice{border-left:3px solid var(--purple)}
+.side-foot{color:#978fb2}
+@media (max-width:900px){.brand-icon{width:28px;height:28px}.page-top h1{font-size:32px}}
