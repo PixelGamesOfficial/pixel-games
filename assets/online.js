@@ -1,16 +1,20 @@
 (()=>{'use strict';
-const c=window.PG_ONLINE_CONFIG||{}, enabled=/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(c.url||'')&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(c.key||'');
-const base=enabled?c.url.replace(/\/$/,''):'';let session=null,view=null,stats={},busy=false;
-const key='pg-online-session-v1:'+base;try{session=enabled?JSON.parse(sessionStorage.getItem(key)||'null'):null}catch{}
+const c=window.PG_ONLINE_CONFIG||{}, url=String(c.url||'').trim(), apiKey=String(c.key||'').trim();
+function legacyAnon(k){try{return k.split('.').length===3&&JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='anon'}catch{return false}}
+const legacy=legacyAnon(apiKey),enabled=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url)&&(/^sb_publishable_[A-Za-z0-9_-]+$/.test(apiKey)||legacy);
+const base=enabled?url.replace(/\/$/,''):'',key='pg-online-session-v1:'+base;let session=null,view=null,stats={},busy=false,refreshing=null,error='',statsOK=false;
+try{session=enabled?JSON.parse(sessionStorage.getItem(key)||'null'):null}catch{}
 function keep(v){session=v;try{if(v)sessionStorage.setItem(key,JSON.stringify(v));else sessionStorage.removeItem(key)}catch{}}
-async function request(path,body,token){const r=await fetch(base+path,{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body),cache:'no-store'});let data=await r.json().catch(()=>null);if(!r.ok)throw Error('Servidor recusou a operação. Confira a sessão ou configuração.');return data}
-async function login(email,password){if(!enabled)throw Error('Servidor não configurado.');const x=await request('/auth/v1/token?grant_type=password',{email,password});keep(x);try{await refresh()}catch(e){keep(null);throw e}}
-async function token(){if(!session)throw Error('Entre na conta online.');if(session.expires_at&&session.expires_at*1000<Date.now()+60000){const x=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token});keep(x)}return session.access_token}
+function explain(r,d,path){const code=d?.code||d?.error_code||'';if(code==='invalid_credentials'||(path.includes('grant_type=password')&&r.status===400&&!['email_not_confirmed'].includes(code)))return 'E-mail ou senha inválidos, ou conta não criada em Authentication > Users.';if(code==='email_not_confirmed')return 'Confirme o e-mail da conta autorizada.';if(code==='PGRST202'||r.status===404)return 'Função do banco não encontrada. Confira o SQL de configuração.';if(r.status===401)return 'Chave publicável inválida ou sessão expirada. Confira a configuração e entre novamente.';if(r.status===403)return 'Acesso recusado. Confira as permissões do banco.';if(r.status===429)return 'Muitas tentativas. Tente novamente mais tarde.';return 'Operação recusada pelo servidor (HTTP '+r.status+'). Confira a configuração e os logs do Supabase.'}
+async function request(path,body,token){let r;try{r=await fetch(base+path,{method:'POST',headers:{apikey:apiKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:legacy?{Authorization:'Bearer '+apiKey}:{})},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(12000)})}catch{throw Error('Não foi possível conectar ao servidor. Confira internet e Project URL.')}const data=await r.json().catch(()=>null);if(!r.ok)throw Error(explain(r,data,path));return data}
+async function login(email,password){if(!enabled)throw Error('Servidor não configurado: confira a URL e a chave publicável.');try{const x=await request('/auth/v1/token?grant_type=password',{email,password});if(!x?.access_token||!x?.user?.id)throw Error('Resposta de autenticação inválida.');keep(x);view=null;await refresh()}catch(e){error=e.message;throw e}}
+async function token(){if(!session)throw Error('Entre na conta online.');if(session.expires_at&&session.expires_at*1000<Date.now()+60000){if(!refreshing)refreshing=request('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}).then(keep).finally(()=>{refreshing=null});await refreshing}return session.access_token}
 async function rpc(action,args={}){if(!enabled)throw Error('Servidor não configurado.');return request('/rest/v1/rpc/pg_online',{action,args},action==='stats'&&!session?null:await token())}
-async function refresh(){if(!session)return;view=await rpc('state');stats=view.stats||stats;return view}
-async function updateStats(){if(enabled){try{stats=await rpc('stats')}catch{}}}
-async function mutate(action,args={}){await rpc(action,args);return refresh()}
-async function logout(){try{if(session)await rpc('presence',{visible:false});if(session)await request('/auth/v1/logout',{},await token())}catch{}finally{keep(null);view=null;await updateStats()}}
-const api={enabled,login,logout,refresh,updateStats,mutate,get signed(){return !!session},get view(){return view},get stats(){return stats}};window.PGOnline=api;
-setInterval(async()=>{if(!enabled||!session||busy)return;busy=true;try{if(view?.me?.visible&&!document.hidden)await rpc('heartbeat');await refresh();window.dispatchEvent(new Event('pg-online-refresh'))}catch{}finally{busy=false}},30000);
+async function refresh(){if(!session)return;try{const x=await rpc('state');if(!x?.me?.id)throw Error('Perfil online não retornado pelo servidor.');view=x;stats=view.stats||{};statsOK=true;error='';return view}catch(e){view=null;statsOK=false;error=e.message;throw e}}
+async function updateStats(){if(!enabled)return;try{stats=await rpc('stats')||{};statsOK=true;error=''}catch(e){statsOK=false;error=e.message;throw e}}
+async function mutate(action,args={}){try{await rpc(action,args);return await refresh()}catch(e){error=e.message;throw e}}
+async function progress(action,args={}){return request('/rest/v1/rpc/pg_progress_v1',{action,args},await token())}
+async function logout(){try{if(session)await rpc('presence',{visible:false});if(session)await request('/auth/v1/logout',{},await token())}catch{}finally{keep(null);view=null;error='';try{await updateStats()}catch{}}}
+window.PGOnline={enabled,login,logout,refresh,updateStats,mutate,progress,get signed(){return !!session},get view(){return view},get stats(){return stats},get statsOK(){return statsOK},get error(){return error}};
+setInterval(async()=>{if(!enabled||busy)return;busy=true;try{if(session){if(view?.me?.visible&&!document.hidden)await rpc('heartbeat');await refresh()}else await updateStats()}catch(e){error=e.message}finally{busy=false;window.dispatchEvent(new Event('pg-online-refresh'))}},30000);
 })();
