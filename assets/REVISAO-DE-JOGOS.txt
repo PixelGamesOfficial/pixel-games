@@ -1,0 +1,38 @@
+PIXEL GAMES — V0.1.6 | CENTRAL DE REVISÃO
+
+O que funciona nesta versão
+- O formulário lê HTML de até 30 MB, metadados, manifesto e assinatura básica da capa.
+- Regras estáticas procuram indicadores de permissões, rede, código dinâmico,
+  downloads, navegação, marcadores textuais de conteúdo inadequado e mídia codificada.
+- O código enviado nunca é executado durante a triagem. Não há prévia de imagens enviadas.
+- Bloqueado / revisão reforçada: somente relatório, sem exportar os arquivos.
+- Aguarda revisão: sem alertas nas regras básicas. Permite exportar um pacote de
+  QUARENTENA, não um lançamento. O pacote contém HTML preparado com SDK em .txt,
+  capa em .bin e relatório JSON com SHA-256. Não envie esse ZIP para o GitHub Pages.
+- A fila fica no navegador. Não existe envio para o mantenedor, login real nem aprovação online.
+- Não há IA conectada, antivírus ou execução de jogo. Regras podem errar em ambas as direções.
+  O hash detecta alterações em bytes, não confirma segurança ou autenticidade.
+
+Para o mantenedor autorizado (adulto / responsável técnico)
+- Não abra HTML desconhecido no computador pessoal, não mude a extensão para testá-lo
+  e não coloque arquivos em quarentena no repositório público.
+- O lançamento exige revisão independente dos arquivos, dos direitos de uso, da capa,
+  do áudio, de todas as cenas e do comportamento; verificação por antivírus atualizado;
+  testes em infraestrutura isolada e descartável, sem credenciais ou acesso à rede;
+  teste mobile e verificação do manifesto de conquistas. Não aprove se houver incerteza.
+- Uma revisão remota segura com IA exige backend separado: envio autenticado, armazenamento
+  privado de quarentena, análise de código e mídia por modelos de moderação, antivírus,
+  teste em ambiente descartável, relatório, decisão humana e publicação via conta autorizada.
+  As chaves e permissões ficam exclusivamente no servidor; nunca no JavaScript público.
+- Somente depois da aprovação independente, o mantenedor pode atualizar o catálogo
+  público por commit autorizado. O campo reviewStatus deve ser "approved". Esse campo
+  apenas representa a decisão humana; não é prova de análise ou um mecanismo de autenticação.
+  O formato anterior do catálogo permanece, com esse campo adicional. Arquivos antigos
+  sem esse estado ficam indisponíveis, mas seus dados locais não são apagados.
+- O caminho de um jogo de terceiros não deve compartilhar origem com dados do portal em
+  produção. O GitHub Pages não oferece uma fronteira completa de segurança para HTML
+  de terceiros; mesmo o iframe sandbox não elimina todos os riscos. Não publique arquivos
+  não confiáveis. A migração para uma origem isolada é necessária para aceitar uploads públicos.
+
+Fluxo futuro recomendado: backend + análise de arquivos e mídia + teste isolado + revisão humana.
+Não existe garantia de detectar todos os vírus, comportamentos maliciosos ou conteúdo impróprio.
