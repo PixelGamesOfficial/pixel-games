@@ -1,2 +1,29 @@
-PIXEL GAMES 0.4.8 R2 — RESTAURAÇÃO DO XADREZ ONLINE
-Envie todo o conteúdo de site/ à raiz do repositório, preservando caminhos. Não envie a pasta site como subpasta. Substitua os arquivos correspondentes, não apague os demais. A atualização inclui os três jogos online, capas e scripts da V0.4.8, com revisão de cache. Não altera banco, contas ou segurança. Se o SQL do Xadrez R2, Damas e Infinite Rooms já foi executado, não repita. Abra o site com ?v=048r2 e Ctrl+F5; Originais > Xadrez > Jogar > Online. O SQL e a publicação real precisam estar funcionais para criar uma sala. Não use uma versão do Xadrez publicada pela Comunidade para o multiplayer.
+PIXEL GAMES™ — V0.4.8 R4
+ATUALIZAÇÃO CUMULATIVA (partindo da V0.4.5 ou posterior, sem Infinite Rooms)
+
+O catálogo oficial inclui BONG, Pac-Man Modded, Xadrez e Damas. Xadrez e Damas preservam os modos online.
+Infinite Rooms foi removido dos jogos oficiais, capas, créditos, integração multiplayer e migração de catálogo.
+O progresso histórico de contas e os demais jogos permanecem preservados.
+
+PUBLICAÇÃO
+1. Extraia o ZIP.
+2. No repositório pixelgamesofficial/pixel-games, abra a branch e pasta publicada pelo GitHub Pages (Settings > Pages).
+3. Envie/sobrescreva index.html, assets/ e jogos/, no mesmo local onde está o index.html atual. Não envie uma pasta R4 externa. Não apague os outros arquivos, jogos ou configurações anteriores.
+4. Se existirem de uma publicação anterior, EXCLUA estes caminhos do repositório:
+   jogos/infinite-rooms/ (a pasta inteira)
+   assets/infinite-rooms-cover.webp
+   Importante: extrair e sobrescrever o ZIP não apaga automaticamente arquivos antigos.
+5. Faça commit e aguarde o deploy terminar em Actions.
+6. Abra https://pixelgamesofficial.github.io/pixel-games/?v=048r4 e pressione Ctrl+F5.
+   Menu lateral e Configurações devem mostrar 0.4.8 R4. Em Originais devem estar BONG, Xadrez e Damas.
+   Se existir uma cópia separada do jogo enviada manualmente à comunidade, retire-a também em Minhas criações.
+
+SUPABASE (se já instalou o SQL de Infinite Rooms)
+Abra o SQL Editor e execute somente o conteúdo de DESATIVAR_INFINITE_ROOMS.sql.
+Ele revoga o acesso ao RPC antigo, inclusive a partir de clientes desatualizados, sem apagar tabelas e registros.
+Não execute os antigos SQLs de Infinite Rooms novamente.
+Não é necessário mexer nos SQLs de Xadrez ou Damas quando já funcionam.
+Não publique o SQL no GitHub Pages; ele deve ser executado no SQL Editor.
+
+Este pacote é uma atualização incremental, não uma instalação do zero. Preserve os recursos da V0.4.5 e anteriores.
+A sintaxe JavaScript, migração de catálogo e integridade do ZIP foram verificadas localmente; deploy real e SQL no Supabase não executados aqui.
