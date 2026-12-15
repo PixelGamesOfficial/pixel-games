@@ -1,8 +1,2 @@
-PIXEL GAMES V0.4.7 — XADREZ ONLINE
-1. Execute PIXEL_GAMES_XADREZ_ONLINE.sql no Supabase, numa nova query. O resultado deve mostrar pg_chess_online_v1(text,jsonb).
-2. Faça backup dos arquivos atuais do GitHub. Este pacote usa V0.4.6 como base e também inclui os arquivos oficiais de Infinite Rooms dessa versão. Não substitua o online-config.js.
-3. Envie o CONTEÚDO de site/ à raiz do repositório, mantendo os caminhos. Não envie o SQL.
-4. Abra o site, Ctrl+F5, login, Originais > Xadrez > Jogar > Online. Uma pessoa cria; a outra entra com o código de 12 caracteres, compartilhado privadamente.
-5. Para reconectar, abra Online > Criar / Reconectar (ou digite o código). Voltar ao menu não significa desistência. Desistir encerra a partida. As salas expiram após 24h sem ações; beta de até 16 salas ativas.
-O HTML isolado funciona offline; o multiplayer exige a entrada oficial do catálogo e o SQL. Não publique o HTML online como jogo comunitário: o sandbox não recebe acesso ao RPC. Uma cópia comunitária anterior permanece separada.
-Sem chat ou lista pública. O servidor valida a vez, código, participantes e lances; apenas contas confirmadas. Não há relógio competitivo ou ranking online. Não se alteram tabelas anteriores, RLS, Edge Function ou permissões de publicação.
+PIXEL GAMES 0.4.8 R2 — RESTAURAÇÃO DO XADREZ ONLINE
+Envie todo o conteúdo de site/ à raiz do repositório, preservando caminhos. Não envie a pasta site como subpasta. Substitua os arquivos correspondentes, não apague os demais. A atualização inclui os três jogos online, capas e scripts da V0.4.8, com revisão de cache. Não altera banco, contas ou segurança. Se o SQL do Xadrez R2, Damas e Infinite Rooms já foi executado, não repita. Abra o site com ?v=048r2 e Ctrl+F5; Originais > Xadrez > Jogar > Online. O SQL e a publicação real precisam estar funcionais para criar uma sala. Não use uma versão do Xadrez publicada pela Comunidade para o multiplayer.
