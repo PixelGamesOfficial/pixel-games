@@ -1,29 +1,36 @@
-PIXEL GAMES™ — V0.4.8 R4
-ATUALIZAÇÃO CUMULATIVA (partindo da V0.4.5 ou posterior, sem Infinite Rooms)
+PIXEL GAMES™ V0.5.0 — INTERFACE PIXEL + PAC-MAN MODDED
+Atualização cumulativa baseada na V0.4.9 R2.
+Inclui o Pac-Man Modded (arquivo 40), 95 conquistas ativas, novo visual pixelado,
+Dave e Cleber recortados dos desenhos fornecidos, com dicas contextuais animadas.
+Robertinho não é exibido. Pixel Kart não faz parte do catálogo; Infinite Rooms permanece excluído.
+BONG, Xadrez, Damas e GOLF on HOLE! continuam no catálogo.
+Preserva os arquivos e configurações existentes do repositório.
 
-O catálogo oficial inclui BONG, Pac-Man Modded, Xadrez e Damas. Xadrez e Damas preservam os modos online.
-Infinite Rooms foi removido dos jogos oficiais, capas, créditos, integração multiplayer e migração de catálogo.
-O progresso histórico de contas e os demais jogos permanecem preservados.
+INSTALAÇÃO
+1. Extraia o ZIP. Envie index.html, as pastas assets/ e jogos/ à raiz da publicação
+   no GitHub, substituindo apenas os arquivos com os mesmos nomes.
+   Não apague nem substitua integralmente o repositório. Preserve BONG,
+   jogos da comunidade, arquivos de login/conta, músicas, assets anteriores
+   e configurações do Supabase.
+2. No Supabase SQL Editor, execute PIXEL_GAMES_PACMAN_CONQUISTAS_V0.5.0.sql
+   (entregue separadamente). Ele atualiza apenas os IDs ativos do catálogo
+   Pac-Man para as 95 conquistas do novo arquivo. Não deleta progresso.
+   Sem isso, as novas conquistas ficam locais e não entram corretamente no ranking.
+3. Aguarde o GitHub Pages publicar. Abra:
+   https://pixelgamesofficial.github.io/pixel-games/?v=050
+   Pressione Ctrl+F5.
+4. Confirme BUILD 0.5.0; abra Pac-Man e Conquistas. A versão do jogo inclui uma
+   ponte de armazenamento limitada às chaves do Pac-Man em cada perfil.
+   O jogo original tem menos de 25 MiB por arquivo mesmo com a ponte.
+   O arquivo store-033.css foi mantido com o mesmo nome para atualizar também
+   páginas de conta existentes que utilizam essa folha de estilos.
+   Caso use outra folha de estilos em conta.html, mantenha o HTML e a lógica
+   de autenticação originais; altere somente o link de CSS para assets/store-033.css?v=050.
+5. Se Pixel Kart ou Infinite Rooms tiverem arquivos antigos publicados, esta
+   atualização retira as entradas antigas do catálogo, mas não apaga arquivos
+   do GitHub automaticamente.
 
-PUBLICAÇÃO
-1. Extraia o ZIP.
-2. No repositório pixelgamesofficial/pixel-games, abra a branch e pasta publicada pelo GitHub Pages (Settings > Pages).
-3. Envie/sobrescreva index.html, assets/ e jogos/, no mesmo local onde está o index.html atual. Não envie uma pasta R4 externa. Não apague os outros arquivos, jogos ou configurações anteriores.
-4. Se existirem de uma publicação anterior, EXCLUA estes caminhos do repositório:
-   jogos/infinite-rooms/ (a pasta inteira)
-   assets/infinite-rooms-cover.webp
-   Importante: extrair e sobrescrever o ZIP não apaga automaticamente arquivos antigos.
-5. Faça commit e aguarde o deploy terminar em Actions.
-6. Abra https://pixelgamesofficial.github.io/pixel-games/?v=048r4 e pressione Ctrl+F5.
-   Menu lateral e Configurações devem mostrar 0.4.8 R4. Em Originais devem estar BONG, Xadrez e Damas.
-   Se existir uma cópia separada do jogo enviada manualmente à comunidade, retire-a também em Minhas criações.
-
-SUPABASE (se já instalou o SQL de Infinite Rooms)
-Abra o SQL Editor e execute somente o conteúdo de DESATIVAR_INFINITE_ROOMS.sql.
-Ele revoga o acesso ao RPC antigo, inclusive a partir de clientes desatualizados, sem apagar tabelas e registros.
-Não execute os antigos SQLs de Infinite Rooms novamente.
-Não é necessário mexer nos SQLs de Xadrez ou Damas quando já funcionam.
-Não publique o SQL no GitHub Pages; ele deve ser executado no SQL Editor.
-
-Este pacote é uma atualização incremental, não uma instalação do zero. Preserve os recursos da V0.4.5 e anteriores.
-A sintaxe JavaScript, migração de catálogo e integridade do ZIP foram verificadas localmente; deploy real e SQL no Supabase não executados aqui.
+VALIDAÇÃO
+Sintaxe JavaScript, IDs do catálogo, ponte de armazenamento simulada,
+integridade do ZIP e imagens verificadas localmente. Não foi realizado deploy
+real nem teste completo em navegador/Supabase conectado.
