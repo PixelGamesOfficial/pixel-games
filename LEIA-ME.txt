@@ -1,36 +1,27 @@
-PIXEL GAMES™ V0.5.0 — INTERFACE PIXEL + PAC-MAN MODDED
-Atualização cumulativa baseada na V0.4.9 R2.
-Inclui o Pac-Man Modded (arquivo 40), 95 conquistas ativas, novo visual pixelado,
-Dave e Cleber recortados dos desenhos fornecidos, com dicas contextuais animadas.
-Robertinho não é exibido. Pixel Kart não faz parte do catálogo; Infinite Rooms permanece excluído.
-BONG, Xadrez, Damas e GOLF on HOLE! continuam no catálogo.
-Preserva os arquivos e configurações existentes do repositório.
+PIXEL GAMES™ V0.5.0 R2 — PAC-MAN MODDED CORRIGIDO
+Atualização cumulativa da versão 0.5.0. Substitui o Pac-Man Modded (40) pelo
+arquivo corrigido (41) enviado pelo autor.
+As 95 conquistas são idênticas; o progresso por perfil e a ponte de armazenamento
+continuam compatíveis. As outras páginas e jogos não foram alterados.
 
-INSTALAÇÃO
-1. Extraia o ZIP. Envie index.html, as pastas assets/ e jogos/ à raiz da publicação
-   no GitHub, substituindo apenas os arquivos com os mesmos nomes.
-   Não apague nem substitua integralmente o repositório. Preserve BONG,
-   jogos da comunidade, arquivos de login/conta, músicas, assets anteriores
-   e configurações do Supabase.
-2. No Supabase SQL Editor, execute PIXEL_GAMES_PACMAN_CONQUISTAS_V0.5.0.sql
-   (entregue separadamente). Ele atualiza apenas os IDs ativos do catálogo
-   Pac-Man para as 95 conquistas do novo arquivo. Não deleta progresso.
-   Sem isso, as novas conquistas ficam locais e não entram corretamente no ranking.
-3. Aguarde o GitHub Pages publicar. Abra:
-   https://pixelgamesofficial.github.io/pixel-games/?v=050
-   Pressione Ctrl+F5.
-4. Confirme BUILD 0.5.0; abra Pac-Man e Conquistas. A versão do jogo inclui uma
-   ponte de armazenamento limitada às chaves do Pac-Man em cada perfil.
-   O jogo original tem menos de 25 MiB por arquivo mesmo com a ponte.
-   O arquivo store-033.css foi mantido com o mesmo nome para atualizar também
-   páginas de conta existentes que utilizam essa folha de estilos.
-   Caso use outra folha de estilos em conta.html, mantenha o HTML e a lógica
-   de autenticação originais; altere somente o link de CSS para assets/store-033.css?v=050.
-5. Se Pixel Kart ou Infinite Rooms tiverem arquivos antigos publicados, esta
-   atualização retira as entradas antigas do catálogo, mas não apaga arquivos
-   do GitHub automaticamente.
+SE VOCÊ JÁ INSTALOU A V0.5.0
+Extraia o ZIP. Atualize somente os três arquivos abaixo no GitHub:
+  index.html
+  assets/app-050r2.js
+  jogos/pacman/index.html
+Aguarde o deploy do Pages e abra https://pixelgamesofficial.github.io/pixel-games/?v=050r2
+Pressione Ctrl+F5. O catálogo exibirá BUILD 0.5.0 R2 e Pac-Man Update 41.
+Não execute outro SQL, se já executou o SQL de conquistas da versão 0.5.0.
+
+SE AINDA NÃO INSTALOU A V0.5.0
+Use todos os arquivos deste pacote, preservando os arquivos existentes que não
+forem substituídos (BONG, jogos da comunidade, login, configurações e músicas).
+Execute o SQL PIXEL_GAMES_PACMAN_CONQUISTAS_V0.5.0.sql enviado na atualização
+anterior para cadastrar as 95 conquistas ativas no Supabase.
+A nova interface, Dave e Cleber continuam presentes; Robertinho, Pixel Kart e
+Infinite Rooms não são exibidos no catálogo.
 
 VALIDAÇÃO
-Sintaxe JavaScript, IDs do catálogo, ponte de armazenamento simulada,
-integridade do ZIP e imagens verificadas localmente. Não foi realizado deploy
-real nem teste completo em navegador/Supabase conectado.
+Comparação das 95 conquistas, sintaxe do JavaScript, ponte de armazenamento
+simulada e integridade do arquivo ZIP. Não foi feito deploy nem teste de partida
+real com o site conectado ao Supabase.
