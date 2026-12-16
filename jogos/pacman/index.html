@@ -625,22 +625,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details><button data-action="home" c
 <div id="awardToast" role="status" aria-live="polite" aria-atomic="true" hidden><b aria-hidden="true"></b><div><span>CONQUISTA DESBLOQUEADA!</span><strong></strong></div></div>
 </main>
 <script>
-window.pgPacStorageReady=(async function(){
- const keys=new Set(['pacman-modded-settings','pacman3d-best','pacman-modded-achievements-v1','pacman-modded-achievements-v2','pacman-modded-achievements-v3']);
- const mem=Object.create(null);let connected=false;
- if(window.parent===window){try{return window.localStorage}catch{return {getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v)}}}}
- await new Promise(resolve=>{let finished=false;const finish=()=>{if(finished)return;finished=true;clearTimeout(timeout);window.removeEventListener('message',receive);resolve()};const receive=e=>{if(e.source!==window.parent||e.data?.type!=='pg-pac-init')return;for(const k of keys)if(typeof e.data.values?.[k]==='string'&&e.data.values[k].length<=100000)mem[k]=e.data.values[k];connected=true;finish()};const timeout=setTimeout(finish,2000);window.addEventListener('message',receive);window.parent.postMessage({type:'pg-pac-ready'},'*')});
- return {getItem(k){return Object.hasOwn(mem,k)?mem[k]:null},setItem(k,v){if(!keys.has(k))return;v=String(v);if(v.length>100000)throw Error('Progresso muito grande');mem[k]=v;if(connected)window.parent.postMessage({type:'pg-pac-save',key:k,value:v},'*');else throw Error('Armazenamento indisponível')}};
-})();
-</script>
-<script>
 'use strict';
-(async()=>{const pgStorage=await window.pgPacStorageReady;
-
+// PIXEL GAMES: only prefix the game's five existing save keys when embedded.
+// Standalone play keeps the original localStorage keys and all native APIs.
+const pgSavePrefix=(()=>{
+ try{
+  const profile=new URL(location.href).searchParams.get('pgProfile');
+  if(window.parent!==window&&window.parent.location.origin===location.origin&&profile&&/^[A-Za-z0-9_-]{1,128}$/.test(profile))return 'pixelgames:pacman:'+profile+':';
+ }catch{}
+ return '';
+})();
+const pgSaveKey=key=>pgSavePrefix+key;
 (() => {
-function readPreferences(){try{const p=JSON.parse(pgStorage.getItem('pacman-modded-settings')||'{}');return {old:p.old===true,cartoon:p.cartoon===true&&!p.old,sue:p.sue===true&&!p.old,musicPaused:p.musicPaused===true,musicVolume:typeof p.musicVolume==='number'?Math.max(0,Math.min(1,p.musicVolume)):.42,reduceMotion:p.reduceMotion===true,sound:p.sound!==false,scale:[1,2,3].includes(p.scale)?p.scale:2};}catch{return {old:false,sound:true,scale:2};}}
+function readPreferences(){try{const p=JSON.parse(localStorage.getItem(pgSaveKey('pacman-modded-settings'))||'{}');return {old:p.old===true,cartoon:p.cartoon===true&&!p.old,sue:p.sue===true&&!p.old,musicPaused:p.musicPaused===true,musicVolume:typeof p.musicVolume==='number'?Math.max(0,Math.min(1,p.musicVolume)):.42,reduceMotion:p.reduceMotion===true,sound:p.sound!==false,scale:[1,2,3].includes(p.scale)?p.scale:2};}catch{return {old:false,sound:true,scale:2};}}
 let preferences=readPreferences(),menuScreen='home',settingsBack='home',practiceMode=false,practiceStage=1,practiceInvincible=false,selectPractice=false,activeOld=false,activeCartoon=false,activeSue=false;
-function persistPreferences(){try{pgStorage.setItem('pacman-modded-settings',JSON.stringify(preferences));}catch{}}
+function persistPreferences(){try{localStorage.setItem(pgSaveKey('pacman-modded-settings'),JSON.stringify(preferences));}catch{}}
 function showScreen(name){
  mountPicker(name);
  if(menuScreen==='game'&&name!=='game')trophies.save();menuScreen=name;syncShowcase();held.clear();drag=null;document.getElementById('attractBackdrop').hidden=name==='game'||name==='select';menuMusic.sync();
@@ -1145,8 +1144,8 @@ function updateRoleUI(){if(menuScreen==='select')paintRunChoice();
 
 }
 
-try{hi=Number(pgStorage.getItem('pacman3d-best'))||0;}catch{}
-function saveHigh(){if(practiceMode||hunting())return;trophies.trackScore();if(sprint)return;if(!practiceMode&&!hunting()&&score>hi){hi=score;try{pgStorage.setItem('pacman3d-best',String(hi));}catch{}}}
+try{hi=Number(localStorage.getItem(pgSaveKey('pacman3d-best')))||0;}catch{}
+function saveHigh(){if(practiceMode||hunting())return;trophies.trackScore();if(sprint)return;if(!practiceMode&&!hunting()&&score>hi){hi=score;try{localStorage.setItem(pgSaveKey('pacman3d-best'),String(hi));}catch{}}}
 function addScore(n){score+=n;saveHigh();trophies.event('score');if(gameVariant==='super'&&sp&&!hunting()&&score>=sp.extraAt){lives++;sound.extra();sp.extraAt=sp.extraAt===30000?100000:Infinity;}if(gameVariant!=='super'&&!hunting()&&!extraGiven&&score>=10000){extraGiven=true;lives++;sound.extra();}}
 function tile(x,y){if(!Number.isInteger(x)||!Number.isInteger(y)||y<0||y>=H)return '#';if(x<0||x>=W)return tunnelRows.includes(y)?' ':'#';return RAW[y][x];}
 function walkable(x,y){const v=tile(x,y);return v==='.'||v==='o'||v===' ';}
@@ -2896,7 +2895,7 @@ const trophies=(()=>{
  let back='home',tab=0,timer=0,dirty=false,available=true,flushId=0;
  const validDate=n=>Number.isSafeInteger(n)&&n>0&&n<8640000000000000;
  function readData(key){
-  const raw=pgStorage.getItem(key);
+  const raw=localStorage.getItem(pgSaveKey(key));
   if(raw===null)return null;
   try{return JSON.parse(raw)??{}}catch{return {}}
  }
@@ -2979,7 +2978,7 @@ const trophies=(()=>{
   clearTimeout(flushId);flushId=0;if(!dirty)return available;
   try{
    combine(readData(KEY));
-   pgStorage.setItem(KEY,JSON.stringify(snapshot()));
+   localStorage.setItem(pgSaveKey(KEY),JSON.stringify(snapshot()));
    available=true;dirty=false;
    return true;
   }catch{available=false;return false}
@@ -3230,7 +3229,7 @@ const trophies=(()=>{
  el('mergeSave').onclick=()=>{
   if(!pending)return;
   combine(pending);pending=null;dirty=true;const ok=save();
-  if(ok)try{pgStorage.setItem('pacman3d-best',String(hi))}catch{}
+  if(ok)try{localStorage.setItem(pgSaveKey('pacman3d-best'),String(hi))}catch{}
   renderProgress();if(menuScreen==='achievements')display(tab);
   note(ok?'Progresso combinado e salvo neste navegador.':'Progresso combinado só nesta sessão. Exporte uma cópia antes de sair.');
   el('saveOut').focus();
@@ -4063,8 +4062,6 @@ const duo=(()=>{
  return {openLobby,frame,keys};
 })();
 validateMap();grid=RAW.map(r=>r.split(''));resetActors();wallNormal=bakeWalls(ARCADE_BLUE);wallFlash=bakeWalls('#fff');init3D();setViewMode('2d');initMenus();initPickerArt();requestAnimationFrame(frame);
-})();
-
 })();
 </script>
 </body>
