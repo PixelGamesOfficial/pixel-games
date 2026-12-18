@@ -1,0 +1,113 @@
+:root{--bg:#0b0c16;--panel:#171928;--line:#2a2d43;--green:#c1fc63;--purple:#b6a1ff;--ink:#f7f6ff;--muted:#acb2cc;--bar:74px;--rail:226px}
+body{background:radial-gradient(ellipse at 70% 0,#211a3c66,transparent 65%),var(--bg);color:var(--ink);font:15px/1.52 system-ui,sans-serif}
+button,input,select,textarea,.auth-link,dialog{border:1px solid #383b55;border-radius:10px;box-shadow:none;font:600 14px/1.4 system-ui,sans-serif;letter-spacing:0;background:#212338;transition:background .18s,border-color .18s,transform .18s}
+button:active:not(:disabled){transform:scale(.97);box-shadow:none}
+input,select,textarea{background:#101220;font-weight:400;min-width:0;max-width:100%}
+button.primary,.auth-link{border:1px solid transparent;box-shadow:none;background:var(--green);color:#17210b}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+h1,h2,h3,strong{font-family:system-ui,sans-serif;letter-spacing:-.02em}
+header{height:var(--bar);padding:0 clamp(15px,2vw,34px);background:#11121fed;border:0;border-bottom:1px solid var(--line);box-shadow:none;backdrop-filter:blur(18px);gap:18px;flex-wrap:nowrap}
+header .brand{font:800 20px PGPixel,monospace;letter-spacing:-1px;gap:9px;box-shadow:none;background:none;border:0;padding:0}
+.brand-icon{width:36px;height:36px}.brand .accent{color:var(--green)}
+#quick063{display:flex;align-items:center;gap:0;margin:0 auto 0 2vw;min-width:0;width:min(33vw,475px);background:#0c0e1b;border:1px solid #32354a;border-radius:12px;padding:0 4px 0 14px}
+#quick063 input,#quick063 button{background:transparent;box-shadow:none;border:0;min-height:39px;padding:6px;font-size:14px}
+#quick063 input{flex:1;width:0;outline:none}
+#quick063:focus-within{border-color:var(--purple)}#quick063 button{color:var(--purple);padding:5px 12px}
+.header-right{gap:10px}.account,.music-control button{border:1px solid var(--line);background:#1a1d2f;box-shadow:none}
+.account{padding:5px 10px}.account .avatar{border-radius:8px;width:32px;height:32px}.music-control input{width:64px}
+#menu063,#shade063{display:none}
+.shell{grid-template-columns:var(--rail) minmax(0,1fr);min-height:calc(100dvh - var(--bar))}
+aside{position:sticky;top:var(--bar);height:calc(100dvh - var(--bar));overflow:auto;scrollbar-width:thin;background:#10121f;border-right:1px solid var(--line);box-shadow:none;padding:22px 14px;gap:30px}
+#nav{display:grid;position:static;gap:4px;grid-template-columns:minmax(0,1fr)}
+.nav-caption{font:700 11px system-ui;letter-spacing:.15em;color:#969bb8}
+#nav button,#nav summary{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;font:550 14px system-ui;padding:10px 14px;box-shadow:none;border:0;border-radius:10px;background:none;color:#b9bed4}
+#nav button:hover,#nav summary:hover{background:#202236;color:white}
+#nav button.active{color:var(--green);background:#292344;box-shadow:inset 3px 0 #ae8aff}
+#nav details{border:0;border-top:1px solid var(--line);background:transparent;margin:10px 0 0;padding:9px 0 0}
+#nav summary::after{content:'⌄';margin-left:auto;color:var(--purple)}
+#nav details[open] summary::after{transform:rotate(180deg)}
+#nav summary::-webkit-details-marker{display:none}
+#nav details button{padding-left:24px;font-size:13px;min-height:40px}
+.side-bottom{display:grid;gap:14px}.side-foot{border-top:1px solid var(--line);text-align:center;font:11px system-ui;color:var(--muted)}
+#installApp{font-size:13px;color:var(--purple);min-height:42px}
+#mascotDock button{border-radius:7px;border:1px solid var(--line);background:none;box-shadow:none;font-size:12px}
+main{padding:clamp(20px,2.6vw,42px) clamp(20px,3.1vw,52px) 56px;max-width:1560px}
+.spot063{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(314px,26vw,424px);display:flex;align-items:center;background:#211946;border-radius:21px;border:1px solid #514276;box-shadow:0 14px 48px #05041955}
+.spot063 canvas,.alt063{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-2}
+.alt063{object-fit:cover;image-rendering:auto}
+.spot063:before{position:absolute;content:"";inset:0;background:linear-gradient(90deg,#100f26 0%,#181030f5 19%,#241547ce 34%,transparent 62%);z-index:-1}
+.intro063{padding:clamp(26px,3.4vw,58px);width:52%;overflow-wrap:anywhere}
+.over063{display:flex;gap:10px;align-items:center;font:750 11px system-ui;color:#d2beff;letter-spacing:.19em}
+.over063:before{content:"";width:7px;height:7px;background:var(--green);box-shadow:0 0 15px #acff61}
+.intro063 h1{font:900 clamp(42px,5.7vw,90px)/1.12 PGPixel,monospace;letter-spacing:-.04em;margin:14px 0 10px;text-shadow:0 5px #7542c1;color:white}
+.intro063 p{font:450 clamp(14px,1.12vw,18px)/1.55 system-ui;color:#dfdcf5;max-width:38ch;margin:0 0 23px}
+.intro063 button{min-height:46px}.intro063 .primary{padding:11px 23px;font-weight:750}
+.fav{background:#191b2bb8;border:1px solid #ffffff29;color:#d7d6f1;font:24px/1 system-ui;min-height:40px;min-width:40px;border-radius:10px;box-shadow:none;padding:0}
+.intro063 .fav{min-width:46px;backdrop-filter:blur(10px)}
+.fav[aria-pressed=true]{border:1px solid #bcff6244;color:var(--green);background:#27362a}
+.section-head{margin:32px 0 17px;padding:0;border:0}
+.section-head h2,.page-top h1{font:750 clamp(23px,2vw,32px)/1.25 system-ui;letter-spacing:-.035em}
+.section-head>button{background:transparent;border:0;color:#c0adff;font-size:14px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(235px,29%)),1fr));gap:clamp(14px,1.55vw,24px);align-items:start}
+.game-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:none;transition:transform .2s,border-color .2s}
+.game-card .cover{position:relative;display:grid;place-items:center;isolation:isolate;min-height:0;background:linear-gradient(135deg,#3b2172,#14132b);border-radius:0;border:0;padding:0;aspect-ratio:16/9;width:100%;box-shadow:none}
+.cover img{position:absolute;inset:0;object-fit:contain;background:#080911;z-index:0}
+.fallback063{font:800 23px PGPixel,monospace;overflow-wrap:anywhere;max-width:90%}
+.play063{position:absolute;bottom:12px;left:12px;z-index:1;background:#0d0e21c9;backdrop-filter:blur(10px);color:#fff;border:1px solid #ffffff33;border-radius:8px;padding:7px 11px;font:650 13px system-ui;transition:transform .18s}
+.card-body{padding:12px 16px 10px}.card-title h3{font:700 18px/1.25 system-ui}
+.card-title .fav{border-color:transparent;background:transparent}
+.game-meta{margin:0 0 6px;font:13px/1.55 system-ui;color:#abb0ca}
+.more063 summary{cursor:pointer;color:#c3adff;font-size:13px;padding:8px 0;min-height:34px}
+.more063 p{font:14px/1.6 system-ui;min-height:0}.more063 button{font-size:13px}
+.panel,.empty,.notice,.stat,.toolbar,.pixel-guide,.ach-games button,dialog,#toast{border:1px solid var(--line);border-radius:14px;box-shadow:none;background:var(--panel)}
+.notice,#toast{border-color:#7462ac}.listrow{border-bottom:1px solid var(--line)}
+.pixel-guide{min-height:76px;grid-template-columns:72px minmax(0,1fr) max-content}.pixel-guide:before{display:none}
+.guide-portrait{height:76px;border:0}.guide-portrait img{height:70px}
+.page-top{margin:0 0 24px}.page-top p,.panel p,.muted,.listrow small{font:14px/1.6 system-ui;color:var(--muted)}
+.panel,.listrow,.grow,.toolbar,.page-top,.profile-head,.ach-games button{min-width:0;overflow-wrap:anywhere}
+.ach-games button.selected,.filters button.active{border:1px solid var(--green);box-shadow:none;background:#273727}
+.player-bar{background:#11121f;border-bottom:1px solid var(--line)}
+@media(hover:hover){.game-card:hover{border-color:#8772d4;transform:translateY(-4px)}.cover:hover .play063,.cover:focus-visible .play063{background:var(--green);color:#171821;transform:translateY(-3px)}button.primary:hover:not(:disabled){transform:translateY(-2px);background:#dbff99}}
+@media(prefers-reduced-motion:no-preference){.fav.saved063{animation:love063 .26s ease-out}#toast.show{animation:in063 .23s ease-out}@keyframes love063{50%{transform:scale(1.23)}}@keyframes in063{from{opacity:0;translate:0 8px}}}
+@media(max-width:1050px){:root{--rail:198px}.music-control input{display:none}.intro063{padding:26px}.intro063 p{font-size:14px}#quick063{margin:0 auto;width:28vw}header{gap:10px}.header-right{gap:6px}.brand-icon{width:31px;height:31px}header .brand{font-size:17px}#nav button{padding-inline:10px}}
+@media(max-width:900px){
+ :root{--bar:66px}.shell{display:block}header{min-height:var(--bar);gap:10px;padding:0 14px}
+ #menu063{display:block;padding:4px;font-size:21px;min-width:40px;background:none;border:0}
+ #sidebar063{position:fixed;inset:var(--bar) auto 0 0;z-index:40;display:none;width:min(82vw,290px);height:calc(100dvh - var(--bar));padding:16px;background:#111320;overflow-y:auto}
+ .menu063 #sidebar063{display:flex}#shade063:not([hidden]){display:block;position:fixed;inset:var(--bar) 0 0;z-index:39;border:0;background:#050513b8;border-radius:0;backdrop-filter:blur(4px);width:100%;height:calc(100dvh - var(--bar))}
+ #nav .nav-caption{display:block}#nav details{width:100%}.header-right{margin-left:auto}.intro063{width:54%}#quick063{display:none}.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+}
+@media(max-width:700px){
+ main{padding:16px 14px 38px}header .brand{font-size:16px;gap:6px}.brand sup{font-size:8px}.brand-icon{width:30px;height:30px}
+ .header-right .music-control{display:none}.header-right button{min-height:40px;font-size:12px;padding:5px}.account .acct-text{display:none}
+ .spot063{display:block;min-height:0;padding-top:clamp(137px,40vw,223px);border-radius:16px}
+ .spot063 canvas,.alt063{width:177%;left:auto;right:-2%;height:clamp(181px,53vw,315px)}
+ .spot063:before{background:linear-gradient(0deg,#17132d 0%,#17132d 40%,transparent 70%)}
+ .intro063{width:100%;padding:12px 22px 22px;background:linear-gradient(transparent,#17132d 37%)}.intro063 h1{font-size:40px;margin:10px 0}.intro063 p{margin-bottom:16px;max-width:none}.intro063 .primary{flex:1;width:auto;padding:9px}
+ .section-head{margin:20px 0 12px}.section-head>button{padding:8px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .card-body{padding:8px 10px}.card-title h3{font-size:15px}.game-meta{font-size:12px}.card-title .fav{min-width:36px}.play063{font-size:11px;padding:5px 8px;bottom:6px;left:6px}
+ .pixel-guide{grid-template-columns:56px minmax(0,1fr)}.toolbar input,.toolbar select{flex:1 1 100%;font-size:16px}
+ .panel,.notice,.empty,.stat{padding:14px}.listrow,.profile-head,.player-bar{flex-wrap:wrap}
+}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.card-body{padding:10px 15px}.card-title h3{font-size:18px}.card-title .fav{min-width:44px}.play063{font-size:13px;bottom:10px;left:10px;padding:7px 12px}.game-meta{font-size:13px}header{gap:5px;padding:0 8px}.header-right{min-width:0}.account{max-width:104px;overflow-wrap:anywhere}header .brand{font-size:14px}.brand-icon{width:27px;height:27px}.more063 summary{min-height:42px}}
+@media(max-width:365px){header .brand{font-size:12px}.account{max-width:82px}.brand-icon{width:23px;height:23px}}
+.find063{display:none}
+@media(max-width:900px){
+ .find063{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;text-align:left;font-weight:400;color:#bec2dc;background:#141624;margin-bottom:14px}
+ .find063:after{content:'→';color:#c1abff}
+ .menu063{overflow:hidden}
+ #nav details summary{min-height:46px}
+}
+@media(max-width:700px){
+ .header-right .music-control{display:flex}
+ #musicToggle{font-size:0;width:36px;min-width:34px;padding:0}
+ #musicToggle:before{content:"♫";font-size:19px}
+ #musicToggle[aria-pressed=true]{color:var(--green)}
+ #accountButton{font-size:0;gap:0;min-width:40px;justify-content:center}
+ #accountButton:not(:has(.avatar)):before{content:'Entrar';font-size:12px}
+ header .brand{flex-shrink:1;min-width:0}
+}
+@media(max-width:395px){header .brand{font-size:12px;letter-spacing:-.75px}.header-right{gap:3px}.brand sup{display:none}#menu063{min-width:30px}.account .avatar{width:26px;height:26px}}
+@media(max-width:355px){header .brand>span{display:none}}
+@media(prefers-reduced-motion:reduce){.game-card:hover,.game-card:hover .cover img,button:hover:not(:disabled),button:active:not(:disabled){transform:none!important}}
