@@ -70,8 +70,14 @@ function draw(c,who,t,theme,wear){
    let x=37-bite*3,y=39-bite*2;line(29,40,x+6,y+2,col,1);
    for(let i=0;i<10;i++){let k=Math.floor(i/2);r(x+i,y-k,1,k*2+1,sun)}r(x+9,y-5,2,11,'#a54c25');r(x+6,y-2,2,2,red);r(x+4,y,2,2,red);r(x+7,y+2,2,2,red);ball(x+9,y+5,2,2,col);ball(x+9,y+5,1,1,pale)
   }else{line(17,30,21,33,col);r(21,33,7,1,col);line(27,33,34,28,col);line(32,27,35,29,col);
-   let x=4+wave;line(20,40,10,40,col);line(10,40,x,32,col);
-   ball(x,31,3,3,col);ball(x,31,2,2,pale);for(let j=0;j<3;j++)r(x-2+2*j,26-j%2,1,4,col);r(x+3,30,2,1,col)
+   const x=6+Math.sign(wave),y=34+(Math.abs(wave)===2?1:0);
+   line(20,40,12,40,col);line(12,40,x,y+2,col);
+   // Luva com três dedos arredondados e polegar.
+   const glove=['....###.....','..##...#....','.#......#...','.#..#...#...','..##....#...','.##.....###.','#.......#..#','#..##......#','.##.......#.','..#......#..','.#..#...#...','..##.###....'];
+   for(let row=0;row<glove.length;row++){
+    const dots=glove[row],left=dots.indexOf('#'),right=dots.lastIndexOf('#');
+    for(let i=left;i<=right;i++)r(x-5+i,y-7+row,1,1,dots[i]==='#'?col:pale)
+   }
   }
  }
  if(christmas){

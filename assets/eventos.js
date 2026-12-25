@@ -2,6 +2,7 @@
 'use strict';
 const api=window.PGOnline,art=window.PGArt,root=document.documentElement;
 const $=id=>document.getElementById(id),safe=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const coin='<img class="cherry71" src="assets/site-icon.png?v=0.3.3" width="22" height="22" alt="">';
 const names={natal:'Evento de Natal',ano:'Evento de Final de Ano',verao:'Evento Tropical',normal:'Eventos'};
 const titles={natal:'Feliz Natal!',ano:'Feliz Ano Novo!',verao:'Sol de verão!'};
 const levels=[60,180,300,480,720],values=[40,60,80,100,120];
@@ -15,8 +16,15 @@ function calendar(){
 let state={theme:calendar()},failed=false,ok=false,active='',busy=false,epoch=0,queue=Promise.resolve(),hooks;
 const paint=()=>{
  root.dataset.festa=state.theme;root.dataset.roupa=state.costume||'base';root.dataset.skin=state.skin||'base';
- if($('wallet7'))$('wallet7').textContent=state.signed?'◆ '+state.coins:'Eventos';
- if($('nav7'))$('nav7').textContent=names[state.theme]
+ if($('wallet7')){
+  const w=$('wallet7'),amount=Number(state.coins)||0;
+  w.innerHTML=coin+' '+(state.signed?amount:'Loja');
+  w.setAttribute?.('aria-label',state.signed?'Loja de temas · '+amount+' cerejas':'Loja de temas')
+ }
+ if($('nav7')){
+  const label=$('nav7'),title=names[state.theme];label.textContent=title;
+  if(label.parentElement){label.parentElement.title=title;label.parentElement.setAttribute('aria-label',title)}
+ }
 };
 function reset(){epoch++;state={theme:calendar()};active='';ok=false;paint();sync()}
 function sync(action='state',args={}){
@@ -51,7 +59,7 @@ function banner(){
 }
 const status=()=>failed||!api?.enabled?'<div class="notice">Eventos sem conexão. O progresso e as compras precisam do servidor. <button data-f7="state">Tentar novamente</button></div>':!ok?'<p>Buscando o evento…</p>':!state.signed?'<div class="notice">Entre para guardar pontos, moedas e prêmios. <button data-page="profile">Entrar</button></div>':'';
 const fmt=s=>Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s';
-const balance=()=>'<button class="wallet7" data-page="shop">◆ '+(state.coins||0)+' cerejas · Loja</button>';
+const balance=()=>'<button class="wallet7" data-page="shop">'+coin+' '+(state.coins||0)+' cerejas · Loja</button>';
 function events(){
  const n=state.score||0,got=state.claimed||0;
  const head='<div class="section-head"><h2>'+names[state.theme]+'</h2>'+balance()+'</div>'+status();
@@ -62,13 +70,13 @@ function events(){
   const badge=g.achievements?.find(b=>b.id===q.badge);
   return '<article class="panel"><h3>'+safe(g.name)+'</h3><p>'+(m?'✓ ':'')+safe(q.mission)+' · Jogue '+q.minutes+' min</p><progress value="'+s+'" max="'+target+'"></progress><p class="medal7">'+(a?'★ ':'☆ ')+safe(q.medal)+'</p><p>'+(q.badge?'Desbloqueie '+safe(badge?.name||q.badge)+' durante o evento.':'Complete '+(Number(q.minutes)+1)+' min neste jogo.')+'</p><button data-play="'+safe(id)+'">▶ Jogar · '+fmt(s)+'</button></article>'
  }).join('');
- return banner()+head+'<section class="panel info7"><strong>'+n+' pontos · '+fmt(state.seconds||0)+' de jogo</strong><progress value="'+n+'" max="720"></progress><p>Ganhe 1 ponto por segundo com o jogo em primeiro plano. Cada missão e conquista especial vale mais 60 pontos uma vez. Resgate os prêmios em ordem durante o evento.</p></section><div class="rewards7">'+levels.map((l,i)=>'<div class="prize7 '+(got>i?'won7':'')+'"><small>'+l+' pts</small><strong>◆ '+values[i]+'</strong>'+(i===4?'<small>+ broche do evento</small>':'')+'<button data-f7="claim" data-level="'+(i+1)+'" '+(!state.signed||failed||i!==got||n<l?'disabled':'class="primary"')+'>'+(got>i?'Recebido':n>=l?'Resgatar':'Faltam '+(l-n))+'</button></div>').join('')+'</div><div class="section-head"><h2>Missões e conquistas</h2><button data-f7="state">Atualizar</button></div><div class="tasks7">'+tasks+'</div>'
+ return banner()+head+'<section class="panel info7"><strong>'+n+' pontos · '+fmt(state.seconds||0)+' de jogo</strong><progress value="'+n+'" max="720"></progress><p>Ganhe 1 ponto por segundo com o jogo em primeiro plano. Cada missão e conquista especial vale mais 60 pontos uma vez. Resgate os prêmios em ordem durante o evento.</p></section><div class="rewards7">'+levels.map((l,i)=>'<div class="prize7 '+(got>i?'won7':'')+'"><small>'+l+' pts</small><strong>'+coin+' '+values[i]+'</strong>'+(i===4?'<small>+ broche do evento</small>':'')+'<button data-f7="claim" data-level="'+(i+1)+'" '+(!state.signed||failed||i!==got||n<l?'disabled':'class="primary"')+'>'+(got>i?'Recebido':n>=l?'Resgatar':'Faltam '+(l-n))+'</button></div>').join('')+'</div><div class="section-head"><h2>Missões e conquistas</h2><button data-f7="state">Atualizar</button></div><div class="tasks7">'+tasks+'</div>'
 }
 function shop(){
  const list=items.concat(seasons.filter(s=>state.items?.includes('pin-'+s)).map(s=>['pin-'+s,'Broche · '+names[s],0]));
- return '<div class="section-head"><h2>Loja de temas</h2><button data-page="events">Eventos →</button></div>'+status()+'<div class="panel"><b>◆ '+(state.coins||0)+' cerejas</b><p>Ganhe cerejas nos eventos. As cores e os broches mudam só para você.</p></div>'+['Cores do site','Broches da turma'].map((h,j)=>'<h2>'+h+'</h2><div class="tasks7">'+list.filter(x=>!!x[3]===!j).map(([id,name,cost,color])=>{
+ return '<div class="section-head"><h2>Loja de temas</h2><button data-page="events">Eventos →</button></div>'+status()+'<div class="panel"><b>'+coin+' '+(state.coins||0)+' cerejas</b><p>Ganhe cerejas nos eventos. As cores e os broches mudam só para você.</p></div>'+['Cores do site','Broches da turma'].map((h,j)=>'<h2>'+h+'</h2><div class="tasks7">'+list.filter(x=>!!x[3]===!j).map(([id,name,cost,color])=>{
  const owned=!cost||state.items?.includes(id),on=(j?state.costume||'base':state.skin||'base')===(id==='plain'?'base':id);
- return '<article class="panel item7">'+(color?'<div class="swatch7" style="--sample:'+color+'"><span>PIXEL</span> GAMES</div>':art.sprite('robertinho').replace('<canvas','<canvas data-wear="'+(id==='plain'?'base':id)+'"'))+'<h3>'+name+'</h3><button data-f7="'+(owned?'equip':'buy')+'" data-item="'+id+'" '+(on||!state.signed||failed||!owned&&state.coins<cost?'disabled':'')+'>'+(on?'Em uso':owned?'Usar':'Comprar · ◆ '+cost)+'</button></article>'
+ return '<article class="panel item7">'+(color?'<div class="swatch7" style="--sample:'+color+'"><span>PIXEL</span> GAMES</div>':art.sprite('robertinho').replace('<canvas','<canvas data-wear="'+(id==='plain'?'base':id)+'"'))+'<h3>'+name+'</h3><button data-f7="'+(owned?'equip':'buy')+'" data-item="'+id+'" '+(on||!state.signed||failed||!owned&&state.coins<cost?'disabled':'')+'>'+(on?'Em uso':owned?'Usar':'Comprar '+coin+' '+cost)+'</button></article>'
  }).join('')+'</div>').join('')
 }
 function settings(){
