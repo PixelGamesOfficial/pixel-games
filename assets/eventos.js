@@ -38,7 +38,11 @@ function sync(action='state',args={}){
    state=res;failed=false;ok=true;paint();showStars8();
    if(['beat','badge','skill8'].includes(action)){
     const delta=(state.stamps||[]).filter(s=>!before.stamps?.includes(s));
-    if(delta.length)hooks.toast('★ '+delta.map(k=>k.startsWith('q:')?'Desafio completo':state.tasks[k.slice(2)]?.[k.startsWith('m:')?'mission':'medal']).join(' · ')+'  +'+delta.length*60+' pts'+(state.coins>before.coins?' · +'+(state.coins-before.coins)+' cerejas':''))
+    const rare=state.items?.find(id=>window.R9.get(id)&&!before.items?.includes(id));
+    if(rare)hooks.toast('★ Tema exclusivo · '+window.R9.get(rare)[2]);
+    else if((state.days9?.length||0)>(before.days9?.length||0))hooks.toast('✓ Dia concluído · '+state.days9.length+' / '+state.plan9.targets[2]);
+    else if((state.hits9?.length||0)>(before.hits9?.length||0))hooks.toast('✓ Missão diária · '+state.hits9.length+' / 2');
+    else if(delta.length)hooks.toast('★ '+delta.map(k=>k.startsWith('q:')?'Desafio completo':state.tasks[k.slice(2)]?.[k.startsWith('m:')?'mission':'medal']).join(' · ')+'  +'+delta.length*60+' pts'+(state.coins>before.coins?' · +'+(state.coins-before.coins)+' cerejas':''))
    }
    const pg=hooks.page();
    if(!active&&(['events','shop'].includes(pg)||pg==='settings'&&(action==='theme'||before.owner!==state.owner||before.mode!==state.mode)||pg==='home'&&before.theme!==state.theme))hooks.render();
@@ -65,7 +69,10 @@ const modes=window.Desafios8;
 function showStars8(){
  const bar=$('stars8');if(!bar)return;
  bar.hidden=!special8;
- if(special8)bar.textContent=['one','two','three'].map(t=>state.stamps?.includes('q:'+active+':'+t)?'★':'☆').join(' ')
+ if(special8){
+  const daily=state.plan9?.open&&state.plan9.tasks.find(k=>k.startsWith(active+':'));
+  bar.textContent=daily?(state.hits9?.includes(daily)?'✓ Missão diária':'Hoje · '+modes.games[active][['','one','two','three'].indexOf(daily.split(':')[1])]):['one','two','three'].map(t=>state.stamps?.includes('q:'+active+':'+t)?'★':'☆').join(' ')
+ }
 }
 let special8=false;
 function challenges(games){
@@ -110,9 +117,12 @@ const sent8=new Set();
 function skill(skill,award){
  if(!active||!state.signed||document.hidden||state.theme==='normal'||!state.day8)return;
  const key='q:'+active+':'+skill+(award?':'+award:'');
- if(sent8.has(key)||state.stamps?.includes(key))return;
- sent8.add(key);
- sync('skill8',{season:state.season,game:active,skill,badge:award}).then(ok=>{if(!ok)sent8.delete(key)})
+ const dayKey=key+'@'+state.day8;
+ const replay=special8&&state.plan9?.open&&['bong','damas','golf-on-hole'].includes(active);
+ if(sent8.has(dayKey)||(!replay&&state.stamps?.includes(key)))return;
+ if(replay&&state.stamps?.includes(key)&&(!state.plan9.tasks.includes(active+':'+skill)||state.hits9?.includes(active+':'+skill))&&(skill!=='three'||state.master9?.includes(active)))return;
+ sent8.add(dayKey);
+ sync('skill8',{season:state.season,day:state.day8,game:active,skill,badge:award}).then(ok=>{if(!ok)sent8.delete(dayKey)})
 }
 function signal(e){
  if(special8&&e.source===$('gameFrame').contentWindow&&e.data?.type==='pg-skill8'&&['one','two','three'].includes(e.data.skill))skill(e.data.skill)
@@ -121,6 +131,10 @@ window.addEventListener('message',signal)
 
 function events(){
  const n=state.score||0,got=state.claimed||0;
+ const locks=i=>{if(i<2||!state.plan9)return '';if(!state.plan9.open)return 'Fora de época';
+ const missing=state.plan9.targets[i-2]-(state.days9?.length||0);
+ if(missing>0)return '+'+missing+(missing===1?' dia':' dias');
+ return i===4&&(state.master9?.length||0)<3?'Finais pendentes':''};
  const head='<div class="section-head"><h2>'+names[state.theme]+'</h2>'+balance()+'</div>'+status();
  if(state.theme==='normal')return head+'<div class="panel">Sem evento ativo. Seus itens continuam na loja.</div>';
  const games=hooks.games(),tasks=Object.entries(state.tasks||{}).map(([id,q])=>{
@@ -129,7 +143,7 @@ function events(){
   const badge=g.achievements?.find(b=>b.id===q.badge);
   return '<article class="panel"><h3>'+safe(g.name)+'</h3><p>'+(m?'✓ ':'')+safe(q.mission)+' · Jogue '+q.minutes+' min</p><progress value="'+s+'" max="'+target+'"></progress><p class="medal7">'+(a?'★ ':'☆ ')+safe(q.medal)+'</p><p>'+(q.badge?'Desbloqueie '+safe(badge?.name||q.badge)+' durante o evento.':'Complete '+(Number(q.minutes)+1)+' min neste jogo.')+'</p><button data-play="'+safe(id)+'">▶ Jogar · '+fmt(s)+'</button></article>'
  }).join('');
- return banner()+head+'<section class="panel info7"><strong>'+n+' pontos · '+fmt(state.seconds||0)+' de jogo</strong><progress value="'+n+'" max="720"></progress><p>Ganhe 1 ponto por segundo com o jogo em primeiro plano. Cada missão e conquista especial vale mais 60 pontos uma vez. Resgate os prêmios em ordem durante o evento.</p></section><div class="rewards7">'+levels.map((l,i)=>'<div class="prize7 '+(got>i?'won7':'')+'"><small>'+l+' pts</small><strong>'+coin+' '+values[i]+'</strong>'+(i===4?'<small>+ broche do evento</small>':'')+'<button data-f7="claim" data-level="'+(i+1)+'" '+(!state.signed||failed||i!==got||n<l?'disabled':'class="primary"')+'>'+(got>i?'Recebido':n>=l?'Resgatar':'Faltam '+(l-n))+'</button></div>').join('')+'</div>'+challenges(games)+'<div class="section-head"><h2>Missões de tempo e conquistas</h2><button data-f7="state">Atualizar</button></div><div class="tasks7">'+tasks+'</div>'
+ return banner()+head+window.R9.route(state,modes.games)+'<section class="panel info7"><strong>'+n+' pontos · '+fmt(state.seconds||0)+' de jogo</strong><progress value="'+n+'" max="720"></progress><p>Ganhe 1 ponto por segundo com o jogo em primeiro plano. Cada missão e conquista especial vale mais 60 pontos uma vez. Resgate em ordem. As três últimas etapas também exigem os marcos de dias acima.</p></section><div class="rewards7">'+levels.map((l,i)=>'<div class="prize7 '+(got>i?'won7':'')+'"><small>'+l+' pts</small><strong>'+coin+' '+values[i]+'</strong>'+(i===4?'<small>+ broche do evento</small>':'')+'<button data-f7="claim" data-level="'+(i+1)+'" '+(!state.signed||failed||i!==got||n<l||locks(i)?'disabled':'class="primary"')+'>'+(got>i?'Recebido':locks(i)?locks(i):n>=l?'Resgatar':'Faltam '+(l-n))+'</button></div>').join('')+'</div>'+challenges(games)+'<div class="section-head"><h2>Missões de tempo e conquistas</h2><button data-f7="state">Atualizar</button></div><div class="tasks7">'+tasks+'</div>'
 }
 function shop(){return shop8.store(status())}
 function settings(){

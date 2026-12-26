@@ -1,6 +1,7 @@
 (()=>{
 const pale='#fff9eb',ink='#19152f',red='#e9334d',wine='#9d2041',mint='#44e89a',sun='#ffcf45',ice='#c2edff';
 function draw(c,who,t,theme,wear){
+ if(who==='land9'){window.R9.draw(c,t);return}
  const a=c.getContext('2d'),W=c.width,H=c.height;
  a.clearRect(0,0,W,H);
  let x0=0,y0=0;

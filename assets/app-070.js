@@ -9,7 +9,7 @@ function inspect7(html){
  return null
 }
 const F=window.Festa,A=window.PGArt;
-const BUILD='0.8.0', GAME_REVISION='0.5.0-r4';
+const BUILD='0.9.0', GAME_REVISION='0.5.0-r4';
 const hasOwn=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
 const $=id=>document.getElementById(id),main=$('main'),KEY='pixelgames:v1',ach=window.PG_ACHIEVEMENTS||[],cats={match:'Partida',mode:'Modos',menu:'Menu',rhythm:'PONGMusic'};
 const defaults={active:'guest',profiles:[{id:'guest',name:'Visitante',avatar:'▦',bio:'',favorites:[],friends:[],plays:{}}],games:[{id:'bong',name:'BONG',genre:'Arcade',version:'0.8.12',description:'Arcade de duelo com modos extras e PONGMusic renovado.',path:'jogos/bong/index.html',cover:'assets/bong-menu.webp',ready:true,original:true}]};
