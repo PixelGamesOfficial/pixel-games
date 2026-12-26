@@ -7,7 +7,7 @@ const names={natal:'Evento de Natal',ano:'Evento de Final de Ano',verao:'Evento 
 const titles={natal:'Feliz Natal!',ano:'Feliz Ano Novo!',verao:'Sol de verão!'};
 const levels=[60,180,300,480,720],values=[40,60,80,100,120];
 const seasons=['natal','ano','verao'];
-const items=[['base','Padrão',0,'#baff57'],['uva','Uva elétrica',100,'#db9eff'],['mar','Mar aberto',120,'#68e7ef'],['goiaba','Goiaba',150,'#ff95ac'],['plain','Sem broche',0],['ice','Gelo',120],['gold','Ouro',160]];
+const shop8=window.Store8;
 function calendar(){
  let parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',month:'2-digit',day:'2-digit'}).format(new Date()).split('/');
  let n=+parts[0]*100 + +parts[1];
@@ -15,11 +15,12 @@ function calendar(){
 }
 let state={theme:calendar()},failed=false,ok=false,active='',busy=false,epoch=0,queue=Promise.resolve(),hooks;
 const paint=()=>{
+ shop8.apply(state,failed,()=>sync());
  root.dataset.festa=state.theme;root.dataset.roupa=state.costume||'base';root.dataset.skin=state.skin||'base';
  if($('wallet7')){
   const w=$('wallet7'),amount=Number(state.coins)||0;
   w.innerHTML=coin+' '+(state.signed?amount:'Loja');
-  w.setAttribute?.('aria-label',state.signed?'Loja de temas · '+amount+' cerejas':'Loja de temas')
+  w.setAttribute?.('aria-label',state.signed?'Loja diária · '+amount+' cerejas':'Loja diária')
  }
  if($('nav7')){
   const label=$('nav7'),title=names[state.theme];label.textContent=title;
@@ -34,17 +35,17 @@ function sync(action='state',args={}){
   try{
    const before=state,res=await api.event7(action,args);
    if(generation!==epoch)return;if(!res||!Object.hasOwn(names,res.theme))throw Error('Resposta inválida');
-   state=res;failed=false;ok=true;paint();
-   if(['beat','badge'].includes(action)){
+   state=res;failed=false;ok=true;paint();showStars8();
+   if(['beat','badge','skill8'].includes(action)){
     const delta=(state.stamps||[]).filter(s=>!before.stamps?.includes(s));
-    if(delta.length)hooks.toast('★ '+delta.map(k=>state.tasks[k.slice(2)]?.[k.startsWith('m:')?'mission':'medal']).join(' · ')+'  +'+delta.length*60+' pts')
+    if(delta.length)hooks.toast('★ '+delta.map(k=>k.startsWith('q:')?'Desafio completo':state.tasks[k.slice(2)]?.[k.startsWith('m:')?'mission':'medal']).join(' · ')+'  +'+delta.length*60+' pts'+(state.coins>before.coins?' · +'+(state.coins-before.coins)+' cerejas':''))
    }
    const pg=hooks.page();
    if(!active&&(['events','shop'].includes(pg)||pg==='settings'&&(action==='theme'||before.owner!==state.owner||before.mode!==state.mode)||pg==='home'&&before.theme!==state.theme))hooks.render();
    return true
   }catch(e){
    if(generation!==epoch)return;
-   failed=true;
+   failed=true;shop8.apply(state,true,()=>sync());
    if(!active&&['shop','events'].includes(hooks.page()))hooks.render();
    if(action!=='state'&&action!=='beat')hooks.toast('Não foi possível confirmar. Atualize o evento e confira sua conta.')
   }
@@ -60,6 +61,64 @@ function banner(){
 const status=()=>failed||!api?.enabled?'<div class="notice">Eventos sem conexão. O progresso e as compras precisam do servidor. <button data-f7="state">Tentar novamente</button></div>':!ok?'<p>Buscando o evento…</p>':!state.signed?'<div class="notice">Entre para guardar pontos, moedas e prêmios. <button data-page="profile">Entrar</button></div>':'';
 const fmt=s=>Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s';
 const balance=()=>'<button class="wallet7" data-page="shop">'+coin+' '+(state.coins||0)+' cerejas · Loja</button>';
+const modes=window.Desafios8;
+function showStars8(){
+ const bar=$('stars8');if(!bar)return;
+ bar.hidden=!special8;
+ if(special8)bar.textContent=['one','two','three'].map(t=>state.stamps?.includes('q:'+active+':'+t)?'★':'☆').join(' ')
+}
+let special8=false;
+function challenges(games){
+ const stamps=state.stamps||[],hits=stamps.filter(x=>x.startsWith('q:')),done=hits.length,unique=new Set(hits.map(x=>x.split(':')[1])).size;
+ let rewards=[['Supernova · efeito',done,3],['Aurora real · moldura',unique,2],['Fantasma real · companheiro',done,6]];
+ return '<div class="section-head"><h2>Desafios especiais</h2></div><p>Ganhe 60 pontos por desafio e 20 cerejas em cada um dos primeiros 15 por evento. Você já completou '+done+'.</p><div class="grid8">'+rewards.map(([name,count,target],i)=>'<div class="q8"><strong>'+name+'</strong><p>'+(count>=target?'✓ Concluído':Math.min(count,target)+' / '+target+(i===1?' jogos diferentes':' desafios'))+'</p></div>').join('')+'</div><h3>Modos do evento</h3><div class="grid8">'+games.map(g=>{
+ const prefix='q:'+g.id+':',m=modes.games[modes.kind(g)],rows=m?m.slice(1).map((v,i)=>[v,['one','two','three'][i]]):[];
+ if(g.cloud&&g.achievements?.length){
+  const n=Math.min(g.achievements.length,3);
+  rows.push(['Desbloqueie conquistas diferentes no jogo normal · '+hits.filter(x=>x.startsWith(prefix+'sdk:')).length+'/'+n,'sdk'])
+ }
+ rows.push(['Repita a sequência de memória.','memory']);
+ const render=([description,tag])=>{
+  const yes=tag==='sdk'?hits.filter(x=>x.startsWith(prefix+'sdk:')).length>=Math.min(g.achievements.length,3):stamps.includes(prefix+tag);
+  return '<li class="'+(yes?'done8':'')+'">'+(yes?'✓ ':'')+safe(description)+'</li>'
+ };
+ return '<article class="q8"><small>'+safe(g.name)+'</small><h3>'+(m?m[0]:'Desafio de memória')+'</h3><ol>'+rows.map(render).join('')+'</ol>'+(m&&g.cloud?'<p>Requer versão compatível do autor.</p>':'')+'<div class="actions">'+(m?'<button class="primary" data-special8="1" data-play="'+safe(g.id)+'">▶ Modo especial</button>':'')+'<button data-play="'+safe(g.id)+'">Jogo normal</button><button data-memory8="'+safe(g.id)+'">Memória</button></div></article>'
+ }).join('')+'</div>'
+}
+function memory(id){
+ const modal=document.createElement('dialog');modal.className='view8';modal.setAttribute('aria-label','Desafio de memória');
+ const n=state.theme==='ano'?6:5,seq=Array.from({length:n},()=>Math.floor(Math.random()*4)),season=state.season;
+ let step=0,accept=false;
+ modal.innerHTML='<h2>'+safe(hooks.games().find(g=>g.id===id)?.name)+' · Memória</h2><p role="status">Observe os '+n+' sinais e repita a ordem.</p><div class="memory8">'+['#ff9881','#a5ff72','#7fe3ff','#ffcc72'].map((c,i)=>'<button style="--tone:'+c+'" disabled>'+(i+1)+'</button>').join('')+'</div><button class="again8">Recomeçar</button> <button class="exit8">Fechar</button>';
+ document.body.append(modal);modal.onclose=()=>modal.remove();modal.showModal();
+ const keys=[...modal.querySelectorAll('.memory8 button')],msg=modal.querySelector('p');
+ modal.querySelector('.exit8').onclick=()=>modal.close();modal.querySelector('.again8').onclick=()=>{modal.close();memory(id)};
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ keys.forEach((key,i)=>key.onclick=async()=>{
+ if(!accept)return;
+ if(seq[step]!==i){accept=false;msg.textContent='Sequência diferente. Tente outra vez.';return}
+ step++;msg.textContent=step+' / '+n;
+ if(step===n){
+  accept=false;msg.textContent='Sequência perfeita!';
+  if(state.signed&&state.season===season&&!state.stamps?.includes('q:'+id+':memory')){const saved=await sync('skill8',{season,game:id,skill:'memory'});msg.textContent=saved?'Sequência perfeita! Desafio registrado.':'Sem confirmação. Confira a conexão.'}
+ }
+ });
+ (async()=>{await wait(650);for(const v of seq){if(!modal.open)return;keys[v].classList.add('lit');msg.textContent='Observe · '+(v+1);await wait(560);keys[v].classList.remove('lit');msg.textContent='Observe…';await wait(200)}keys.forEach(k=>k.disabled=false);accept=true;msg.textContent='Sua vez! Repita os '+n+' sinais.'})()
+}
+document.addEventListener('click',e=>{const id=e.target.closest('[data-memory8]')?.dataset.memory8;if(id&&state.theme!=='normal')memory(id)});
+const sent8=new Set();
+function skill(skill,award){
+ if(!active||!state.signed||document.hidden||state.theme==='normal'||!state.day8)return;
+ const key='q:'+active+':'+skill+(award?':'+award:'');
+ if(sent8.has(key)||state.stamps?.includes(key))return;
+ sent8.add(key);
+ sync('skill8',{season:state.season,game:active,skill,badge:award}).then(ok=>{if(!ok)sent8.delete(key)})
+}
+function signal(e){
+ if(special8&&e.source===$('gameFrame').contentWindow&&e.data?.type==='pg-skill8'&&['one','two','three'].includes(e.data.skill))skill(e.data.skill)
+}
+window.addEventListener('message',signal)
+
 function events(){
  const n=state.score||0,got=state.claimed||0;
  const head='<div class="section-head"><h2>'+names[state.theme]+'</h2>'+balance()+'</div>'+status();
@@ -70,15 +129,9 @@ function events(){
   const badge=g.achievements?.find(b=>b.id===q.badge);
   return '<article class="panel"><h3>'+safe(g.name)+'</h3><p>'+(m?'✓ ':'')+safe(q.mission)+' · Jogue '+q.minutes+' min</p><progress value="'+s+'" max="'+target+'"></progress><p class="medal7">'+(a?'★ ':'☆ ')+safe(q.medal)+'</p><p>'+(q.badge?'Desbloqueie '+safe(badge?.name||q.badge)+' durante o evento.':'Complete '+(Number(q.minutes)+1)+' min neste jogo.')+'</p><button data-play="'+safe(id)+'">▶ Jogar · '+fmt(s)+'</button></article>'
  }).join('');
- return banner()+head+'<section class="panel info7"><strong>'+n+' pontos · '+fmt(state.seconds||0)+' de jogo</strong><progress value="'+n+'" max="720"></progress><p>Ganhe 1 ponto por segundo com o jogo em primeiro plano. Cada missão e conquista especial vale mais 60 pontos uma vez. Resgate os prêmios em ordem durante o evento.</p></section><div class="rewards7">'+levels.map((l,i)=>'<div class="prize7 '+(got>i?'won7':'')+'"><small>'+l+' pts</small><strong>'+coin+' '+values[i]+'</strong>'+(i===4?'<small>+ broche do evento</small>':'')+'<button data-f7="claim" data-level="'+(i+1)+'" '+(!state.signed||failed||i!==got||n<l?'disabled':'class="primary"')+'>'+(got>i?'Recebido':n>=l?'Resgatar':'Faltam '+(l-n))+'</button></div>').join('')+'</div><div class="section-head"><h2>Missões e conquistas</h2><button data-f7="state">Atualizar</button></div><div class="tasks7">'+tasks+'</div>'
+ return banner()+head+'<section class="panel info7"><strong>'+n+' pontos · '+fmt(state.seconds||0)+' de jogo</strong><progress value="'+n+'" max="720"></progress><p>Ganhe 1 ponto por segundo com o jogo em primeiro plano. Cada missão e conquista especial vale mais 60 pontos uma vez. Resgate os prêmios em ordem durante o evento.</p></section><div class="rewards7">'+levels.map((l,i)=>'<div class="prize7 '+(got>i?'won7':'')+'"><small>'+l+' pts</small><strong>'+coin+' '+values[i]+'</strong>'+(i===4?'<small>+ broche do evento</small>':'')+'<button data-f7="claim" data-level="'+(i+1)+'" '+(!state.signed||failed||i!==got||n<l?'disabled':'class="primary"')+'>'+(got>i?'Recebido':n>=l?'Resgatar':'Faltam '+(l-n))+'</button></div>').join('')+'</div>'+challenges(games)+'<div class="section-head"><h2>Missões de tempo e conquistas</h2><button data-f7="state">Atualizar</button></div><div class="tasks7">'+tasks+'</div>'
 }
-function shop(){
- const list=items.concat(seasons.filter(s=>state.items?.includes('pin-'+s)).map(s=>['pin-'+s,'Broche · '+names[s],0]));
- return '<div class="section-head"><h2>Loja de temas</h2><button data-page="events">Eventos →</button></div>'+status()+'<div class="panel"><b>'+coin+' '+(state.coins||0)+' cerejas</b><p>Ganhe cerejas nos eventos. As cores e os broches mudam só para você.</p></div>'+['Cores do site','Broches da turma'].map((h,j)=>'<h2>'+h+'</h2><div class="tasks7">'+list.filter(x=>!!x[3]===!j).map(([id,name,cost,color])=>{
- const owned=!cost||state.items?.includes(id),on=(j?state.costume||'base':state.skin||'base')===(id==='plain'?'base':id);
- return '<article class="panel item7">'+(color?'<div class="swatch7" style="--sample:'+color+'"><span>PIXEL</span> GAMES</div>':art.sprite('robertinho').replace('<canvas','<canvas data-wear="'+(id==='plain'?'base':id)+'"'))+'<h3>'+name+'</h3><button data-f7="'+(owned?'equip':'buy')+'" data-item="'+id+'" '+(on||!state.signed||failed||!owned&&state.coins<cost?'disabled':'')+'>'+(on?'Em uso':owned?'Usar':'Comprar '+coin+' '+cost)+'</button></article>'
- }).join('')+'</div>').join('')
-}
+function shop(){return shop8.store(status())}
 function settings(){
  return '<section class="panel"><h3>Eventos</h3><p>'+names[state.theme]+'</p><button data-page="events">Ver prêmios</button> <button data-page="shop">Loja</button>'+(state.owner?'<hr><label>Tema global · só o dono<select id="mode7">'+Object.entries({auto:'Automático',normal:'Sem evento',natal:'Natal',ano:'Ano Novo',verao:'Verão'}).map(([k,v])=>'<option value="'+k+'" '+(state.mode===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label><p>Brasília · Natal de 01/12 a 29/12 · Ano Novo de 30/12 a 05/01 · Verão de 06/01 a 20/03. Uma escolha manual vale até você trocar.</p><button class="primary" data-f7="theme">Aplicar a todos</button>':'')+'</section>'
 }
@@ -104,9 +157,9 @@ function extract(d,awards){
 function pulse(){
  if(active&&state.signed&&!document.hidden&&document.hasFocus()&&state.theme!=='normal'&&navigator.onLine!==false)sync('beat',{season:state.season,game:active})
 }
-function start(id){active=id;document.body.classList.add('em-jogo');pulse()}
-function stop(){document.body.classList.remove('em-jogo');pulse();active='';if(state.signed)sync('stop')}
-function badge(id){if(active&&state.signed&&!document.hidden&&state.tasks?.[active]?.badge===id)sync('badge',{season:state.season,game:active,badge:id})}
+function start(id,special){active=id;special8=special;showStars8();sent8.clear();document.body.classList.add('em-jogo');pulse()}
+function stop(){special8=false;showStars8();document.body.classList.remove('em-jogo');pulse();active='';if(state.signed)sync('stop')}
+function badge(id){if(!special8&&hooks.games().some(g=>g.id===active&&g.cloud))skill('sdk',id);if(active&&state.signed&&!document.hidden&&state.tasks?.[active]?.badge===id)sync('badge',{season:state.season,game:active,badge:id})}
 function boot(h){
  hooks=h;paint();sync();
  setInterval(pulse,15000);
@@ -117,10 +170,10 @@ function boot(h){
  const b=e.target.closest('button[data-f7]');if(!b||b.disabled||busy)return;
  const {f7:action,item,level}=b.dataset;
  busy=true;b.disabled=true;
- try{if(await sync(action,{mode:$('mode7')?.value,season:state.season,item,level})&&action!=='state')h.toast(({claim:'Prêmio recebido!',theme:'Tema global atualizado.',buy:'Compra concluída!',equip:'Item equipado!'})[action])}finally{busy=false;b.disabled=false}
+ try{if(await sync(action,{quote:b.dataset.price,day:b.dataset.day||state.day8,mode:$('mode7')?.value,season:state.season,item,level})&&action!=='state')h.toast(({gift8:'Você ganhou 30 cerejas!',claim:'Prêmio recebido!',theme:'Tema global atualizado.',buy:'Compra concluída!',equip:'Item equipado!'})[action])}finally{busy=false;b.disabled=false}
  })
 }
-window.Festa={boot,paint,reset,events,shop,banner,settings,editor,mount,extract,start,stop,badge,calendar}
+window.Festa={prepare:(source,g)=>modes.prepare(source,g,state.theme),boot,paint,reset,events,shop,banner,settings,editor,mount,extract,start,stop,badge,calendar}
 })();
 (()=>{
  const auth=document.getElementById('auth7'),F=window.Festa,A=window.PGArt;

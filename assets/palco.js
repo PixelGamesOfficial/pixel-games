@@ -57,6 +57,22 @@ function draw(c,who,t,theme,wear){
    r(6,7,19,3,pale);r(8,5,15,2,red);r(10,3,11,2,red);r(7,2,10,2,wine);r(5,3,6,2,red);r(4,4,3,3,red);ball(4,7+Math.sign(wave),2,2,pale);
    r(14,3,5,1,'#ff6c61');r(6,9,4,1,ice);return
  }
+ if(who==='pet'){
+  const i=+c.dataset.pet,tint=['#76f5ac','#fda9d8','#8bdfff','#ff9755','#ceb4ff','#9fe979','#ffdb55','#a2bcff','#ffcf61'][i];
+  y0=wave;
+  if(i===6){ball(7,9+wave,5,3,ice);ball(20,9+wave,5,3,ice)}
+  if(i===1||i===3)for(let j=0;j<6;j++){r(5,4+j,1+j,2,tint);r(22-j,4+j,1+j,2,tint)}
+  if(i===2){r(13,4,2,6,pale);r(12,3,4,3,red);r(4,8,20,13,tint);r(2,12,24,6,tint);r(6,10,16,8,ink)}
+  else {ball(14,15,10,i===0?6:8,i===7?ink:tint);if(i===7)ball(14,16,8,6,pale)}
+  if(i===6){r(6,17,17,2,ink);r(9,20,11,2,ink)}
+  if(i===5){for(let x of [9,19])ball(x,9,4,4,tint)}
+  if(i===3){line(5,15,12,20,pale,2);line(22,15,15,20,pale,2)}
+  if(i===4||i===8)for(let x=6;x<22;x+=6)r(x,18,4,4+(step+x)%3,tint);
+  if(i===8){r(9,6,11,3,wine);for(let j of [9,13,17])r(j,4,2,4,sun)}
+  if(i===7){r(7,21,5,2,sun);r(16,21,5,2,sun)}
+  for(let x of [9,17])r(x,i===5?8:13,2,blink?1:3,i===2?mint:ink);
+  r(13,16,3,i===7?2:1,i===7?sun:i===2?mint:ink);if(i===0)r(8,10,5,1,pale);return
+ }
  const d=who==='dave',angry=who==='cleber',col=d?ink:angry?'#e12e44':'#4562ec';
  let bite=[0,0,1,2,3,4,4,4,3,2,1,0,0,0,0,0][step%16];
  x0=angry&&step%14<6?Math.sign(wave):0;y0=step%8<4?0:1;
@@ -80,7 +96,35 @@ function draw(c,who,t,theme,wear){
    }
   }
  }
- if(christmas){
+ const outfit=c.dataset.look||document.documentElement?.dataset?.look;
+ if(outfit&&/^look\d+$/.test(outfit)){
+  const i=+outfit.slice(4),q=['#635282','#ff8e43','#dcf5ff','#bd8043','#6ed665','#f44839','#ffba28','#a055de','#352c43','#ba6530','#e6eaff','#ae163d','#b7ddf5','#768ba2','#5944c5','#fd4c4c','#9f693e','#8e2745','#588dc5','#ffd335','#ed454c','#a1b7da','#48beff','#229064'][i];
+  const cap=(color=q)=>{ball(24,14,13,7,color);r(12,14,25,5,color)};
+  const ear=(x,w,h)=>{for(let j=0;j<h;j++)r(x-Math.floor(j*w/h),16-h+j,1+2*Math.floor(j*w/h),1,q)};
+  const band=(color)=>r(10,16,29,3,color);
+  r(16,37,17,4,q);r(20,41,4,5,q);r(17,38,14,1,pale);
+  if(i<=5){
+   cap();if(i<2){ear(14,6,13);ear(34,6,13);for(let x of [14,34])r(x-1,9,3,5,'#ffb6ab')}
+   if(i===2){for(let x of [17,30]){ball(x,8,4,8,q);r(x-1,3,3,8,'#f9acce')}}
+   if(i===3||i===4){for(let x of [15,33]){ball(x,9,5,5,q);ball(x,9,3,3,i===3?'#774628':pale);if(i===4)r(x-1,7,2,3,ink)}}
+   if(i===5){for(let x of [14,34]){line(x,11,x+(x<20?-4:4),4,sun,3)}for(let x of [20,26])r(x,10,2,4,ink)}
+   if(i!==4){r(18,13,2,2,ink);r(29,13,2,2,ink);r(23,15,3,1,ink)}
+  }else if(i===6){r(12,11,25,7,q);for(let x of [13,24,34]){line(x,11,x,5,q,3);star(x,5,2,pale)}r(22,12,5,4,red);r(11,17,27,2,sun)}
+  else if(i===7||i===22){for(let j=0;j<15;j++)r(25-(j>>1),j+2,2+j,1,q);band(i===7?ink:ice);r(6,17,37,2,q);star(27,10,3,sun);star(38,5+wave,1,pale)}
+  else if(i===8){cap();r(7,12,35,6,q);r(21,9,7,5,pale);r(22,11,1,2,ink);r(26,11,1,2,ink);line(12,18,32,28,ink);ball(19,23,4,3,ink)}
+  else if(i===9||i===16){r(14,6,21,11,q);r(14,12,21,4,ink);r(5,16,39,3,q);if(i===9)star(23,13,3,sun);else for(let x=16;x<=32;x+=5)r(x,6,1,10,'#663925')}
+  else if(i===10){for(let x of [15,24,33])ball(x,x===24?7:10,7,6,q);r(13,11,23,7,q);band(pale);r(21,38,7,3,red)}
+  else if(i===11){cap(ink);band(red);line(36,16,44,9+wave,red,3);r(13,29,23,5,ink);r(16,34,18,3,ink)}
+  else if(i===12){for(let j=0;j<3;j++){for(let f=0;f<120;f++){let a=f*Math.PI/60;r(24+(18-j)*Math.cos(a),23+(16-j)*Math.sin(a),1,1,j===2?'#4e78b2':q)}}r(4,20,5,10,q);r(40,20,5,10,q);r(17,10,12,3,ice)}
+  else if(i===13){r(11,7,27,11,q);r(23,3,2,6,ink);ball(24,3,2,2,red);for(let x=14;x<35;x+=4)r(x,11,2,5,mint);r(6,20,4,8,q);r(39,20,4,8,q)}
+  else if(i===14){for(let j=0;j<55;j++){const a=j*Math.PI/54;r(23+17*Math.cos(a),23-15*Math.sin(a),3,3,q)}for(let x of [6,40]){ball(x,24,4,6,q);r(x-1,21+wave,3,6,mint)}}
+  else if(i===15){cap();r(21,8,6,11,pale);band(ink);r(12,17,25,3,ice);r(32,12,6,2,sun)}
+  else if(i===17||i===21){cap();band(ink);for(let x of [-1,1]){line(23+7*x,14,23+15*x,7,i===17?sun:pale,3);r(23+15*x,4,3,6,i===17?sun:pale)}r(23,8,3,10,sun)}
+  else if(i===18){cap();ear(23,6,15);for(let x of [15,31])r(x,12,2,2,ink);for(let x=12;x<38;x+=4)r(x,18,2,3,ice)}
+  else if(i===19){cap();for(let x of [16,30]){r(x,8,4,10,ink);ball(x,5,3,3,ink)}band(sun)}
+  else if(i===20){ball(24,12,17,9,q);for(let x of [12,24,36])ball(x,x===24?7:12,3,3,pale);r(10,18,29,3,'#ffcc94')}
+  else{cap();r(8,16,30,3,q);line(29,13,38,4,mint,4);line(27,13,34,4,sun);star(14,15,2,sun)}
+ }else if(christmas){
   r(11,14,27,3,pale);r(13,11,23,3,trim);r(15,8,19,3,trim);r(17,5,15,3,trim);r(21,3,13,3,trim);r(31,5,5,3,wine);r(34,7,4,4,trim);ball(37,11+Math.sign(wave),3,3,pale);
   r(17,37,16,3,trim);r(20,39,4,6,trim);r(20,42,4,1,pale);r(27,37,2,3,mint)
  }else if(party){for(let i=0;i<14;i++)r(24-(i>>1),i+1,(i>>1)*2+1,i%4===0?2:1,i%4===0?sun:trim);star(24,3,2,pale);star(42,19,2,sun)}
